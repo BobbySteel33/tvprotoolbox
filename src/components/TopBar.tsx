@@ -49,6 +49,8 @@ export function TopBar({
 }: TopBarProps) {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const settingsRef = useRef<HTMLDivElement | null>(null)
+  const inToolboxHub =
+    typeof window !== 'undefined' && /\/script-coach(\/|$)/i.test(window.location.pathname)
 
   useEffect(() => {
     if (!settingsOpen) return
@@ -83,6 +85,15 @@ export function TopBar({
         </button>
 
         <div className="brand-lockup">
+          {inToolboxHub && (
+            <a
+              href="../"
+              className="toolbox-back-link"
+              title="Back to TV Pro Toolbox"
+            >
+              Toolbox
+            </a>
+          )}
           <svg
             className="brand-mark"
             width="24"

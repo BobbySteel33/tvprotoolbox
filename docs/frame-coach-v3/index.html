@@ -1,0 +1,3306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FrameCoach v3.0: Interactive TV Production Coach and 3D Shot List Studio for visual storytelling students.">
+  <title>FrameCoach v3.0 — TV Production Coach &amp; 3D Shot List Studio</title>
+  <style>
+    :root {
+      --bg-page: #0b0f19;
+      --bg-card: #111827;
+      --bg-panel: #0f172a;
+      --bg-input: #0b1120;
+      --bg-hover: #1e293b;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --amber: #f59e0b;
+      --amber-light: #fcd34d;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.5);
+      --cyan: #06b6d4;
+      --cyan-light: #67e8f9;
+      --cyan-bg: rgba(6, 182, 212, 0.14);
+      --cyan-border: rgba(6, 182, 212, 0.5);
+      --emerald: #10b981;
+      --emerald-light: #6ee7b7;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(16, 185, 129, 0.5);
+      --rose: #f43f5e;
+      --rose-light: #fda4af;
+      --rose-bg: rgba(244, 63, 94, 0.14);
+      --rose-border: rgba(244, 63, 94, 0.5);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    .hidden { display: none !important; }
+    .mono { font-family: var(--font-mono); }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
+    ::-webkit-scrollbar-thumb { background: rgba(71, 85, 105, 0.6); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.85); }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(17, 24, 39, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+    }
+
+    .brand-pill {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--amber-bg);
+      color: var(--amber-light);
+      border: 1px solid var(--amber-border);
+    }
+
+    .version-pill {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--cyan-bg);
+      color: var(--cyan-light);
+      border: 1px solid var(--cyan-border);
+    }
+
+    .brand-sub { font-size: 12px; color: var(--text-muted); }
+
+    .nav-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .tab-btn {
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-btn:hover { color: #ffffff; border-color: var(--border-strong); }
+    .tab-btn.active { background: var(--amber); color: #090d16; border-color: var(--amber); font-weight: 700; }
+
+    .tab-badge {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--amber-light);
+      font-size: 10px;
+      font-family: var(--font-mono);
+    }
+
+    /* Main Container */
+    .container { max-width: 1320px; margin: 0 auto; padding: 22px; }
+    .stack { display: flex; flex-direction: column; gap: 18px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .card-editing {
+      border-color: var(--amber-border);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25);
+    }
+
+    .card-dark {
+      background: #060a13;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--amber-bg);
+      color: var(--amber-light);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .section-title { font-size: 16px; font-weight: 700; color: #ffffff; display: flex; align-items: center; gap: 8px; }
+    .section-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Grids */
+    .grid-setup { display: grid; grid-template-columns: 1fr; gap: 22px; }
+    .grid-coach { display: grid; grid-template-columns: 1fr; gap: 22px; }
+    .grid-3-row { display: grid; grid-template-columns: 1fr; gap: 14px; }
+
+    @media (min-width: 640px) { .grid-3-row { grid-template-columns: 2fr 1fr; } }
+    @media (min-width: 1024px) {
+      .grid-setup { grid-template-columns: 8fr 4fr; }
+      .grid-coach { grid-template-columns: 7fr 5fr; }
+    }
+
+    /* Form Controls */
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .field:last-child { margin-bottom: 0; }
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .field-hint { font-weight: 400; color: var(--amber-light); font-size: 11px; }
+    .field-muted { font-weight: 400; color: var(--text-dim); font-size: 11px; }
+
+    .input, .textarea, .select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 13px;
+      font-size: 13px;
+      color: #ffffff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input::placeholder, .textarea::placeholder { color: var(--text-dim); }
+    .input:focus, .textarea:focus, .select:focus {
+      outline: none;
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.12);
+    }
+    .textarea { resize: vertical; line-height: 1.5; }
+    .select-inline {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: var(--amber-light);
+      border-color: var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    /* Detail Focus Callout Box (ECU / Insert) */
+    .detail-focus-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid var(--emerald-border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .detail-focus-box.ecu-mode {
+      background: rgba(244, 63, 94, 0.08);
+      border-color: var(--rose-border);
+    }
+
+    /* Edit Mode Banner */
+    .edit-banner {
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid var(--amber-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: #fef3c7;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #090d16;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.22);
+    }
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-save-edit {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #041b13;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+    }
+    .btn-save-edit:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-secondary { background: #1e293b; color: #e2e8f0; border: 1px solid var(--border-strong); }
+    .btn-secondary:hover { background: #334155; color: #ffffff; }
+    .btn-ghost { background: var(--bg-panel); color: var(--amber-light); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--bg-hover); }
+    .btn-sm { padding: 5px 10px; font-size: 11px; border-radius: 8px; }
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      font-size: 11px;
+    }
+    .btn-danger-ghost:hover { color: var(--rose-light); border-color: var(--rose-border); background: var(--rose-bg); }
+
+    /* Pillar Reference */
+    .pillar-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .callout-amber {
+      background: rgba(245, 158, 11, 0.06);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      font-size: 12px;
+    }
+
+    /* Scene Active Strip */
+    .scene-strip {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .progress-wrap { display: flex; align-items: center; gap: 12px; }
+    .progress-bar { width: 110px; height: 8px; border-radius: 999px; background: #1e293b; border: 1px solid var(--border-strong); overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #fcd34d); transition: width 0.3s ease; }
+
+    /* Coach Box */
+    .coach-box {
+      background: var(--bg-panel);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 15px 18px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .coach-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .coach-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--amber);
+      color: #090d16;
+      font-weight: 800;
+      font-size: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .variety-alert {
+      background: rgba(136, 19, 55, 0.25);
+      border: 1px solid var(--rose-border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .suggestion-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      background: var(--amber-bg);
+      color: var(--amber-light);
+      border: 1px solid var(--amber-border);
+      font-size: 11px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .suggestion-btn:hover { background: var(--amber); color: #090d16; }
+
+    /* Option Picker Grids */
+    .picker-group { margin-bottom: 16px; }
+    .picker-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+    .dot-num {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 6px;
+    }
+    .dot-amber { background: var(--amber-bg); color: var(--amber-light); }
+    .dot-cyan { background: var(--cyan-bg); color: var(--cyan-light); }
+    .dot-emerald { background: var(--emerald-bg); color: var(--emerald-light); }
+    .dot-rose { background: var(--rose-bg); color: var(--rose-light); }
+
+    .opt-grid-5 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .opt-grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .opt-grid-3 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    @media (min-width: 640px) {
+      .opt-grid-5 { grid-template-columns: repeat(5, 1fr); }
+      .opt-grid-4 { grid-template-columns: repeat(4, 1fr); }
+      .opt-grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .opt-btn {
+      text-align: left;
+      padding: 8px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.65);
+      transition: all 0.14s ease;
+    }
+    .opt-btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+    .opt-title { font-size: 11px; font-weight: 700; color: #ffffff; line-height: 1.25; }
+    .opt-desc { font-size: 9.5px; color: var(--text-muted); margin-top: 2px; line-height: 1.25; }
+
+    .opt-btn.active-amber { border-color: var(--amber); background: var(--amber-bg); }
+    .opt-btn.active-cyan { border-color: var(--cyan); background: var(--cyan-bg); }
+    .opt-btn.active-emerald { border-color: var(--emerald); background: var(--emerald-bg); }
+    .opt-btn.active-rose { border-color: var(--rose); background: var(--rose-bg); }
+
+    /* Viewfinder Studio Controls */
+    .vf-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .rec-dot { width: 9px; height: 9px; border-radius: 999px; background: #ef4444; display: inline-block; animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .vf-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+    }
+
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #020617;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn { padding: 4px 9px; border-radius: 6px; font-size: 11px; font-weight: 600; color: var(--text-muted); transition: all 0.14s ease; }
+    .seg-btn:hover { color: #ffffff; }
+    .seg-btn.active { background: var(--amber); color: #090d16; font-weight: 700; }
+
+    .vf-screen {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #040812;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .vf-screen canvas { width: 100%; height: 100%; display: block; }
+
+    .vf-overlay-bar {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+      font-family: var(--font-mono);
+      font-size: 10px;
+    }
+
+    .vf-tag {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(2, 6, 23, 0.85);
+      border: 1px solid var(--border-strong);
+      color: #cbd5e1;
+      backdrop-filter: blur(4px);
+      max-width: 52%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .vf-tag-amber { color: var(--amber-light); border-color: var(--amber-border); }
+
+    .analysis-box {
+      margin-top: 12px;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .status-pill { font-family: var(--font-mono); font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
+    .status-ok { background: var(--emerald-bg); color: var(--emerald-light); }
+    .status-warn { background: var(--rose-bg); color: var(--rose-light); }
+
+    /* Rhythm Metrics */
+    .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .metric-tile { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 9px 8px; text-align: center; }
+    .metric-label { font-size: 10px; font-family: var(--font-mono); text-transform: uppercase; color: var(--text-muted); }
+    .metric-val { font-size: 12px; font-family: var(--font-mono); font-weight: 700; color: #ffffff; margin-top: 3px; }
+
+    /* Storyboard Strip (Clickable Cards!) */
+    .timeline-row { display: flex; align-items: stretch; gap: 12px; overflow-x: auto; padding: 6px 2px 10px; }
+    .shot-chip {
+      flex: 0 0 185px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+    }
+    .shot-chip:hover {
+      border-color: var(--amber-border);
+      background: #141f36;
+      transform: translateY(-2px);
+    }
+    .shot-chip.shot-chip-editing {
+      border-color: var(--amber);
+      background: rgba(245, 158, 11, 0.12);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+    }
+    .shot-chip-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-family: var(--font-mono); font-size: 11px; }
+    .shot-del-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      color: var(--text-dim);
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .shot-del-btn:hover { background: var(--rose-bg); color: var(--rose-light); }
+
+    .shot-detail-tag {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--cyan-light);
+      background: rgba(6, 182, 212, 0.1);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      border-radius: 5px;
+      padding: 2px 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .shot-edit-hint {
+      margin-top: auto;
+      padding-top: 5px;
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .shot-chip:hover .shot-edit-hint { color: var(--amber-light); }
+    .shot-chip.shot-chip-editing .shot-edit-hint { color: var(--amber-light); font-weight: 700; }
+
+    .type-pill {
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      border: 1px solid var(--amber-border);
+      background: var(--amber-bg);
+      color: var(--amber-light);
+    }
+    .type-pill-cu { border-color: var(--rose-border); background: var(--rose-bg); color: var(--rose-light); }
+    .type-pill-ws { border-color: var(--cyan-border); background: var(--cyan-bg); color: var(--cyan-light); }
+    .type-pill-ins { border-color: var(--emerald-border); background: var(--emerald-bg); color: var(--emerald-light); }
+
+    /* Final Shot List Table */
+    .export-bar { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; }
+    .export-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .export-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .tip-strip {
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table.shot-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
+    table.shot-table th {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    table.shot-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.7);
+      vertical-align: top;
+      color: #cbd5e1;
+    }
+    table.shot-table tbody tr:hover { background: rgba(30, 41, 59, 0.35); }
+    .take-box { width: 15px; height: 15px; border: 1px solid var(--border-strong); border-radius: 3px; display: inline-block; }
+
+    .table-edit-btn {
+      margin-top: 5px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--amber-light);
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      display: inline-block;
+    }
+    .table-edit-btn:hover { background: var(--amber); color: #090d16; }
+
+    .signoff-row {
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 20px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .sig-line { width: 150px; border-bottom: 1px solid var(--border-strong); margin-top: 22px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 820px;
+      max-height: 90vh;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+    }
+    .modal-head, .modal-foot {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-foot { border-bottom: none; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-muted); }
+    .modal-body { padding: 16px; flex: 1; overflow-y: auto; }
+    .modal-textarea {
+      width: 100%;
+      height: 360px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #e2e8f0;
+      line-height: 1.55;
+      resize: vertical;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 70;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--emerald-border);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 420px;
+    }
+    .toast-warn { border-color: var(--amber-border); }
+
+    /* Print Styles */
+    @media print {
+      body { background: #ffffff !important; color: #111827 !important; font-size: 11pt; }
+      .no-print { display: none !important; }
+      .container { padding: 0 !important; max-width: 100% !important; }
+      .print-card {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        padding: 18px !important;
+      }
+      .print-card h1, .print-card strong, .print-card td, .print-card th, .print-card p, .print-card span { color: #111827 !important; }
+      .print-box { background: #f8fafc !important; border: 1px solid #cbd5e1 !important; }
+      table.shot-table th { border-bottom: 2px solid #334155 !important; background: #f1f5f9 !important; }
+      table.shot-table td { border-bottom: 1px solid #cbd5e1 !important; }
+      .take-box { border: 1.5px solid #334155 !important; }
+      .sig-line { border-bottom: 1.5px solid #334155 !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🎬</div>
+        <div>
+          <div class="brand-title">
+            FrameCoach
+            <span class="brand-pill">3D Production Lab</span>
+            <span class="version-pill">v3.0</span>
+          </div>
+          <div class="brand-sub">Visual Storytelling Coach • Interactive Shot List Studio</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Workspace Steps">
+        <button id="tabSetupBtn" type="button" onclick="switchMainTab('setup')" class="tab-btn active">
+          1. Scene Setup
+        </button>
+        <button id="tabCoachBtn" type="button" onclick="switchMainTab('coach')" class="tab-btn">
+          2. Shot Coach <span id="navShotCountBadge" class="tab-badge">0</span>
+        </button>
+        <button id="tabShotListBtn" type="button" onclick="switchMainTab('shotlist')" class="tab-btn">
+          3. Final Shot List
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== VIEW 1: SCENE SETUP ==================== -->
+    <section id="viewSetup" class="stack">
+      <div class="grid-setup">
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h1 class="section-title">
+                <span class="step-num">1</span>
+                Scene Setup &amp; Concept
+              </h1>
+              <p class="section-sub">Define your scene foundation before planning camera coverage.</p>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <label for="sampleSceneSelect" style="font-size:12px;color:var(--text-muted);font-weight:600;">Practice Scene:</label>
+              <select id="sampleSceneSelect" onchange="handleSampleSceneSelect(this.value)" class="select select-inline">
+                <option value="custom">✍️ Custom Scene (Write Your Own)</option>
+                <option value="interrogation">The Interrogation (Claustrophobia &amp; Betrayal)</option>
+                <option value="farewell">The Train Platform (Bittersweet Farewell)</option>
+                <option value="heist">The Vault Countdown (Tension &amp; Peril)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-3-row" style="margin-bottom:14px;">
+            <div class="field" style="margin-bottom:0;">
+              <label for="sceneTitle" class="field-label">Scene Slugline / Title</label>
+              <input id="sceneTitle" type="text" class="input mono" placeholder="e.g., INT. BASEMENT INTERROGATION ROOM - NIGHT">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="targetShotCount" class="field-label">
+                <span>Target Shots</span>
+                <span class="field-hint">(Your Goal)</span>
+              </label>
+              <input id="targetShotCount" type="number" min="2" max="60" value="8" class="input mono" style="text-align:center;font-weight:700;">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="sceneSummary" class="field-label">
+              <span>What is this scene about?</span>
+              <span class="field-hint">(Narrative Summary &amp; Core Conflict)</span>
+            </label>
+            <textarea id="sceneSummary" rows="2" class="textarea" placeholder="Briefly describe what happens and what is at stake..."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="sceneScript" class="field-label">
+              <span>Script Excerpt or Detailed Beats</span>
+              <span class="field-muted">(Optional context)</span>
+            </label>
+            <textarea id="sceneScript" rows="4" class="textarea" placeholder="Paste dialogue beats or scene script here..."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="coreEmotion" class="field-label">
+              <span>Core Emotion or Central Message</span>
+              <span class="field-hint">(The Heartbeat of the Scene)</span>
+            </label>
+            <input id="coreEmotion" type="text" class="input" placeholder="e.g., Suffocating paranoia turning into desperate self-preservation">
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding-top:8px;">
+            <button type="button" onclick="resetEntireProject()" class="btn btn-danger-ghost">↺ Start Fresh / Clear Saved</button>
+            <button type="button" onclick="startCoachingSession()" class="btn btn-primary">
+              <span>Begin Shot-by-Shot Coaching</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="stack" style="gap:16px;">
+          <div class="card">
+            <h2 style="font-size:12px;text-transform:uppercase;letter-spacing:0.06em;color:#fff;margin-bottom:10px;display:flex;align-items:center;gap:6px;">
+              <span>🎬</span> The 4 Required Shot Elements
+            </h2>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
+              Every camera setup must have directorial intention. For each shot you will specify and justify:
+            </p>
+            <div class="pillar-item"><strong style="color:var(--amber-light);">1. Shot Type:</strong> Scale &amp; coverage (Wide, Medium, Close-Up, ECU, 2-Shot, OTS, Insert).</div>
+            <div class="pillar-item"><strong style="color:var(--cyan-light);">2. Camera Angle:</strong> Vertical perspective &amp; power (Eye-Level, Low, High, Bird's Eye, Dutch).</div>
+            <div class="pillar-item"><strong style="color:var(--emerald-light);">3. Camera Movement:</strong> Energy &amp; pacing (Static, Pan, Tracking, Push-In).</div>
+            <div class="pillar-item" style="margin-bottom:0;"><strong style="color:var(--rose-light);">4. Subject Positioning:</strong> Facing &amp; blocking (Frontal, 45°, Profile, Rear, Off-Frame).</div>
+          </div>
+
+          <div class="callout-amber">
+            <div style="font-weight:700;color:var(--amber-light);margin-bottom:6px;">✨ What's New in v3.0</div>
+            <p style="color:#cbd5e1;font-size:12px;line-height:1.55;">
+              Type exact visual details for <strong>ECU</strong> and <strong>Insert</strong> shots, and click any recorded shot in the <strong>Sequence Storyboard Strip</strong> at any time to revisit and edit its framing, dialogue, or justification.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: SHOT-BY-SHOT COACHING ==================== -->
+    <section id="viewCoach" class="hidden stack">
+
+      <!-- Active Scene Strip -->
+      <div class="scene-strip">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="mono" style="font-size:11px;font-weight:700;color:var(--amber-light);text-transform:uppercase;">Active Scene</span>
+            <span style="color:var(--text-dim);">•</span>
+            <span id="activeSceneSlug" class="mono" style="font-size:12px;color:#e2e8f0;font-weight:600;">INT. SCENE - DAY</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:4px;display:flex;flex-wrap:wrap;gap:8px;">
+            <span>Emotion: <strong id="activeCoreEmotion" style="color:var(--amber-light);font-weight:600;">Tension</strong></span>
+            <span style="color:var(--border-strong);">|</span>
+            <span>Plot: <span id="activeSceneSummaryDisplay" style="color:#cbd5e1;">Summary</span></span>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div style="text-align:right;">
+            <div style="font-size:11px;color:var(--text-muted);">Target Progress</div>
+            <div class="mono" style="font-size:12px;font-weight:700;color:#fff;">
+              <span id="shotCounterNumber" style="color:var(--amber-light);font-size:14px;">1</span> / <span id="targetShotsDisplay" style="color:var(--text-muted);">8 shots</span>
+            </div>
+          </div>
+          <div class="progress-bar">
+            <div id="shotProgressFill" class="progress-fill" style="width:12%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-coach">
+
+        <!-- Left: Coach Prompt + 4 Elements Form -->
+        <div class="stack" style="gap:16px;">
+
+          <div class="coach-box">
+            <div class="coach-top">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="coach-avatar">COACH</span>
+                <div>
+                  <span style="font-size:13px;font-weight:700;color:#fff;">Coach Leo</span>
+                  <span class="mono" style="font-size:10px;color:var(--amber-light);margin-left:6px;">Step-by-step mentor</span>
+                </div>
+              </div>
+              <span id="coachingStepIndicator" class="mono" style="font-size:11px;color:var(--text-muted);background:#1e293b;padding:2px 8px;border-radius:6px;">Shot #1</span>
+            </div>
+
+            <div id="coachMessageContainer">
+              <p id="coachMessageText" style="font-size:13.5px;color:#e2e8f0;font-weight:500;">
+                Welcome to the director's chair! Let's craft Shot #1. What is the very first visual you want the audience to experience?
+              </p>
+            </div>
+
+            <div id="varietyAlertBox" class="variety-alert hidden">
+              <div style="font-size:11.5px;font-weight:700;color:var(--rose-light);">⚠️ Coach Variety Directive: Visual Pacing Alert</div>
+              <p id="varietyAlertText" style="font-size:12px;color:#e2e8f0;line-height:1.5;"></p>
+              <div id="varietyAlternatives" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+            </div>
+          </div>
+
+          <div id="shotConfigCard" class="card">
+            <!-- Edit Mode Banner (shown when editing a previously planned shot) -->
+            <div id="editModeBanner" class="edit-banner hidden">
+              <div>
+                <strong>✎ Editing Shot #<span id="editBannerShotNum">1</span></strong>
+                <span style="color:#fde68a;margin-left:6px;">Update any framing, detail, action, or justification below.</span>
+              </div>
+              <button type="button" onclick="cancelEditMode()" class="btn btn-secondary btn-sm">✕ Cancel Edit</button>
+            </div>
+
+            <div class="card-header" style="margin-bottom:14px;padding-bottom:10px;">
+              <h2 style="font-size:13px;text-transform:uppercase;letter-spacing:0.05em;color:#fff;font-weight:700;">
+                <span id="configModeVerb">Configure</span> Shot #<span id="currentShotBadge">1</span> Elements
+              </h2>
+              <span class="mono" style="font-size:11px;color:var(--text-muted);">All 4 required</span>
+            </div>
+
+            <!-- Element 1: Shot Type (10 choices in clean 5x2 grid) -->
+            <div class="picker-group">
+              <div class="picker-header">
+                <span><span class="dot-num dot-amber">1</span>Shot Type (Scale &amp; Coverage)</span>
+                <span id="shotTypeHint" class="mono" style="color:var(--amber-light);font-size:11px;">MS</span>
+              </div>
+              <div class="opt-grid-5">
+                <button type="button" onclick="selectShotType('EWS')" data-type="EWS" class="opt-btn shot-type-btn">
+                  <div class="opt-title">Extreme Wide</div><div class="opt-desc">Environment / Vast</div>
+                </button>
+                <button type="button" onclick="selectShotType('WS')" data-type="WS" class="opt-btn shot-type-btn">
+                  <div class="opt-title">Wide Shot</div><div class="opt-desc">Full body / Space</div>
+                </button>
+                <button type="button" onclick="selectShotType('MS')" data-type="MS" class="opt-btn shot-type-btn active-amber">
+                  <div class="opt-title">Medium Shot</div><div class="opt-desc">Waist up / Social</div>
+                </button>
+                <button type="button" onclick="selectShotType('MCU')" data-type="MCU" class="opt-btn shot-type-btn">
+                  <div class="opt-title">Med Close-Up</div><div class="opt-desc">Chest up / Dialogue</div>
+                </button>
+                <button type="button" onclick="selectShotType('CU')" data-type="CU" class="opt-btn shot-type-btn">
+                  <div class="opt-title">Close-Up</div><div class="opt-desc">Face / Emotion</div>
+                </button>
+                <button type="button" onclick="selectShotType('ECU')" data-type="ECU" class="opt-btn shot-type-btn">
+                  <div class="opt-title">Extreme CU</div><div class="opt-desc">Eyes / Micro-detail</div>
+                </button>
+                <button type="button" onclick="selectShotType('2-Shot')" data-type="2-Shot" class="opt-btn shot-type-btn">
+                  <div class="opt-title">2-Shot</div><div class="opt-desc">Two subjects / Bond</div>
+                </button>
+                <button type="button" onclick="selectShotType('OTS')" data-type="OTS" class="opt-btn shot-type-btn">
+                  <div class="opt-title">OTS</div><div class="opt-desc">Over-the-shoulder</div>
+                </button>
+                <button type="button" onclick="selectShotType('Insert')" data-type="Insert" class="opt-btn shot-type-btn">
+                  <div class="opt-title">Insert Shot</div><div class="opt-desc">Prop / Detail / Clue</div>
+                </button>
+                <button type="button" onclick="selectShotType('POV')" data-type="POV" class="opt-btn shot-type-btn">
+                  <div class="opt-title">POV</div><div class="opt-desc">Character sightline</div>
+                </button>
+              </div>
+
+              <!-- Dynamic Detail Input for ECU and Insert Shots -->
+              <div id="detailFocusWrap" class="detail-focus-box hidden">
+                <label for="shotDetailFocus" class="field-label">
+                  <span id="detailFocusLabel" style="color:var(--emerald-light);">🔍 Insert Shot Object / Detail</span>
+                  <span id="detailFocusSub" class="field-muted">What exact detail or prop fills the frame?</span>
+                </label>
+                <input id="shotDetailFocus" type="text" class="input" oninput="handleDetailFocusInput(this.value)" placeholder="e.g., Bloody silver lighter on metal table, incoming text message...">
+              </div>
+            </div>
+
+            <!-- Element 2: Camera Angle -->
+            <div class="picker-group">
+              <div class="picker-header">
+                <span><span class="dot-num dot-cyan">2</span>Camera Angle (Perspective &amp; Power)</span>
+                <span id="cameraAngleHint" class="mono" style="color:var(--cyan-light);font-size:11px;">Eye-Level</span>
+              </div>
+              <div class="opt-grid-3">
+                <button type="button" onclick="selectCameraAngle('Eye-Level')" data-angle="Eye-Level" class="opt-btn angle-btn active-cyan">
+                  <div class="opt-title">Eye-Level</div><div class="opt-desc">Neutral human connection</div>
+                </button>
+                <button type="button" onclick="selectCameraAngle('Low Angle')" data-angle="Low Angle" class="opt-btn angle-btn">
+                  <div class="opt-title">Low Angle</div><div class="opt-desc">Power, dominance, stature</div>
+                </button>
+                <button type="button" onclick="selectCameraAngle('High Angle')" data-angle="High Angle" class="opt-btn angle-btn">
+                  <div class="opt-title">High Angle</div><div class="opt-desc">Vulnerability, smallness</div>
+                </button>
+                <button type="button" onclick="selectCameraAngle('Dutch Angle')" data-angle="Dutch Angle" class="opt-btn angle-btn">
+                  <div class="opt-title">Dutch Angle</div><div class="opt-desc">Unease, tilted horizon</div>
+                </button>
+                <button type="button" onclick="selectCameraAngle('Bird\'s Eye / Overhead')" data-angle="Bird's Eye / Overhead" class="opt-btn angle-btn">
+                  <div class="opt-title">Bird's Eye / Overhead</div><div class="opt-desc">Straight top-down view</div>
+                </button>
+                <button type="button" onclick="selectCameraAngle('Worm\'s Eye')" data-angle="Worm's Eye" class="opt-btn angle-btn">
+                  <div class="opt-title">Worm's Eye (Ground)</div><div class="opt-desc">Steep upward ground view</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Element 3: Camera Movement -->
+            <div class="picker-group">
+              <div class="picker-header">
+                <span><span class="dot-num dot-emerald">3</span>Camera Movement (Energy &amp; Rhythm)</span>
+                <span id="cameraMovementHint" class="mono" style="color:var(--emerald-light);font-size:11px;">Static</span>
+              </div>
+              <div class="opt-grid-4">
+                <button type="button" onclick="selectMovement('Static')" data-mov="Static" class="opt-btn mov-btn active-emerald">
+                  <div class="opt-title">Static (Locked)</div><div class="opt-desc">Rigid, stable, tension</div>
+                </button>
+                <button type="button" onclick="selectMovement('Pan / Tilt')" data-mov="Pan / Tilt" class="opt-btn mov-btn">
+                  <div class="opt-title">Pan / Tilt</div><div class="opt-desc">Surveying / Reveal</div>
+                </button>
+                <button type="button" onclick="selectMovement('Tracking / Dolly')" data-mov="Tracking / Dolly" class="opt-btn mov-btn">
+                  <div class="opt-title">Tracking / Dolly</div><div class="opt-desc">Following motion</div>
+                </button>
+                <button type="button" onclick="selectMovement('Push-In (Slow)')" data-mov="Push-In (Slow)" class="opt-btn mov-btn">
+                  <div class="opt-title">Push-In (Dolly In)</div><div class="opt-desc">Intensifying focus</div>
+                </button>
+                <button type="button" onclick="selectMovement('Pull-Out')" data-mov="Pull-Out" class="opt-btn mov-btn">
+                  <div class="opt-title">Pull-Out</div><div class="opt-desc">Isolation, realization</div>
+                </button>
+                <button type="button" onclick="selectMovement('Handheld (Organic)')" data-mov="Handheld (Organic)" class="opt-btn mov-btn">
+                  <div class="opt-title">Handheld</div><div class="opt-desc">Urgent, raw, nervous</div>
+                </button>
+                <button type="button" onclick="selectMovement('Steadicam')" data-mov="Steadicam" class="opt-btn mov-btn">
+                  <div class="opt-title">Steadicam</div><div class="opt-desc">Smooth gliding flow</div>
+                </button>
+                <button type="button" onclick="selectMovement('Whip Pan / Zoom')" data-mov="Whip Pan / Zoom" class="opt-btn mov-btn">
+                  <div class="opt-title">Whip Pan / Zoom</div><div class="opt-desc">Sudden kinetic punch</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Element 4: Subject Positioning -->
+            <div class="picker-group">
+              <div class="picker-header">
+                <span><span class="dot-num dot-rose">4</span>Subject Positioning &amp; Blocking</span>
+                <span id="subjectPositionHint" class="mono" style="color:var(--rose-light);font-size:11px;">45° Three-Quarter</span>
+              </div>
+              <div class="opt-grid-3">
+                <button type="button" onclick="selectPosition('Frontal (Direct Facing)')" data-pos="Frontal (Direct Facing)" class="opt-btn pos-btn">
+                  <div class="opt-title">Frontal (0° Facing)</div><div class="opt-desc">Confrontational, direct</div>
+                </button>
+                <button type="button" onclick="selectPosition('45° Three-Quarter')" data-pos="45° Three-Quarter" class="opt-btn pos-btn active-rose">
+                  <div class="opt-title">45° Three-Quarter</div><div class="opt-desc">Cinema standard depth</div>
+                </button>
+                <button type="button" onclick="selectPosition('Profile (90° Side)')" data-pos="Profile (90° Side)" class="opt-btn pos-btn">
+                  <div class="opt-title">Profile (90° Side)</div><div class="opt-desc">Guarded, side silhouette</div>
+                </button>
+                <button type="button" onclick="selectPosition('Looking Off-Frame')" data-pos="Looking Off-Frame" class="opt-btn pos-btn">
+                  <div class="opt-title">Looking Off-Frame</div><div class="opt-desc">Anticipation, look-room</div>
+                </button>
+                <button type="button" onclick="selectPosition('Back to Camera (Rear)')" data-pos="Back to Camera (Rear)" class="opt-btn pos-btn">
+                  <div class="opt-title">Back to Camera (180°)</div><div class="opt-desc">Mystery, hidden face</div>
+                </button>
+                <button type="button" onclick="selectPosition('Rule of Thirds Edge')" data-pos="Rule of Thirds Edge" class="opt-btn pos-btn">
+                  <div class="opt-title">Rule of Thirds Edge</div><div class="opt-desc">Negative space tension</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="shotJustification" class="field-label">
+                <span>Student Justification <span style="color:var(--amber);">*</span></span>
+                <span class="field-muted">Why does this choice serve the emotion &amp; story?</span>
+              </label>
+              <textarea id="shotJustification" rows="2" class="textarea" placeholder="e.g., Using an eye-level medium shot keeps the tension balanced before the power dynamic shifts..."></textarea>
+            </div>
+
+            <div class="field">
+              <label for="shotAction" class="field-label">Visual Action &amp; Dialogue Beats</label>
+              <input id="shotAction" type="text" class="input" placeholder="e.g., Detective slides the folder across the metal table; Marcus refuses to look down.">
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px solid var(--border);">
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button type="button" onclick="requestCoachFeedback()" class="btn btn-secondary">💬 Evaluate Setup</button>
+                <button type="button" onclick="finishSequenceEarly()" class="btn btn-ghost">🏁 View Final Document</button>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <button id="btnCancelEditFooter" type="button" onclick="cancelEditMode()" class="btn btn-secondary hidden">Cancel Edit</button>
+                <button id="btnCommitShot" type="button" onclick="commitShotToSequence()" class="btn btn-primary">
+                  ✓ Approve &amp; Record Shot #<span id="btnCommitShotNum">1</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right: True 3D Studio Viewfinder + Analysis -->
+        <div class="stack" style="gap:16px;">
+
+          <div class="card-dark">
+            <div class="vf-top">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="rec-dot"></span>
+                <span class="mono" style="font-size:11px;font-weight:700;letter-spacing:0.1em;color:#cbd5e1;">3D VIEWFINDER • 24FPS</span>
+              </div>
+              <div class="mono" style="font-size:11px;display:flex;align-items:center;gap:8px;">
+                <span id="vfPitchReadout" style="color:var(--cyan-light);">PITCH 0°</span>
+                <span style="color:var(--border-strong);">|</span>
+                <span id="viewfinderFocalLength" style="font-weight:700;color:var(--amber-light);">50mm</span>
+              </div>
+            </div>
+
+            <!-- Viewfinder Subject / Cast / Prop Controls -->
+            <div class="vf-controls-bar">
+              <div id="actorControlsWrap" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="mono" style="font-size:10px;color:var(--text-muted);text-transform:uppercase;">Subject:</span>
+                <div class="seg-group" role="group" aria-label="Primary Subject Model">
+                  <button type="button" id="btnModelMale" onclick="setActorGender('male')" class="seg-btn active">Male</button>
+                  <button type="button" id="btnModelFemale" onclick="setActorGender('female')" class="seg-btn">Female</button>
+                </div>
+
+                <div id="secondActorWrap" class="hidden" style="display:flex;align-items:center;gap:6px;">
+                  <span class="mono" style="font-size:10px;color:var(--text-muted);text-transform:uppercase;">2nd:</span>
+                  <div class="seg-group" role="group" aria-label="Second Subject Model">
+                    <button type="button" id="btnModel2Female" onclick="setSecondActorGender('female')" class="seg-btn active">Female</button>
+                    <button type="button" id="btnModel2Male" onclick="setSecondActorGender('male')" class="seg-btn">Male</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="insertPropWrap" class="hidden" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="mono" style="font-size:10px;color:var(--emerald-light);text-transform:uppercase;">Preview Prop:</span>
+                <div class="seg-group" role="group" aria-label="Insert Shot Prop">
+                  <button type="button" data-prop="lighter" onclick="setInsertProp('lighter')" class="seg-btn prop-btn active">Lighter</button>
+                  <button type="button" data-prop="phone" onclick="setInsertProp('phone')" class="seg-btn prop-btn">Phone</button>
+                  <button type="button" data-prop="watch" onclick="setInsertProp('watch')" class="seg-btn prop-btn">Watch</button>
+                  <button type="button" data-prop="envelope" onclick="setInsertProp('envelope')" class="seg-btn prop-btn">Key &amp; File</button>
+                </div>
+              </div>
+
+              <button type="button" id="btnToggleGrid" onclick="toggleViewfinderGrid()" class="seg-btn active" style="border:1px solid var(--border);font-family:var(--font-mono);font-size:10px;">
+                # Grid
+              </button>
+            </div>
+
+            <!-- Real-Time 3D Perspective Canvas -->
+            <div class="vf-screen">
+              <canvas id="viewfinderCanvas" width="960" height="540" aria-label="3D interactive camera viewfinder preview"></canvas>
+
+              <div class="vf-overlay-bar">
+                <span id="badgeShotCode" class="vf-tag vf-tag-amber">MS • EYE-LEVEL • STATIC</span>
+                <span id="badgePositionCode" class="vf-tag">45° THREE-QUARTER</span>
+              </div>
+            </div>
+
+            <!-- Integrated Coach Visual & Flow Analysis -->
+            <div class="analysis-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <span class="mono" style="font-size:10px;text-transform:uppercase;color:var(--amber-light);font-weight:700;letter-spacing:0.05em;">
+                  Coach Visual &amp; Flow Analysis
+                </span>
+                <span id="shotContinuityBadge" class="status-pill status-ok">Initial Setup</span>
+              </div>
+              <div style="color:#cbd5e1;line-height:1.55;">
+                <strong style="color:#fff;">Framing &amp; Look:</strong>
+                <span id="coachFramingDescription"></span>
+              </div>
+              <div style="color:#cbd5e1;line-height:1.55;">
+                <strong style="color:var(--amber-light);">Scene Flow &amp; Cut:</strong>
+                <span id="coachFlowAssessment" style="font-style:italic;"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Coverage Variety Rhythm -->
+          <div class="card" style="padding:16px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#fff;">Coverage Variety Rhythm</span>
+              <span id="varietyHealthScore" class="mono" style="font-size:12px;font-weight:700;color:var(--emerald-light);">70% Balanced</span>
+            </div>
+            <div class="metrics-grid">
+              <div class="metric-tile">
+                <div class="metric-label">Scale Mix</div>
+                <div id="diagScaleBalance" class="metric-val">1 distinct</div>
+              </div>
+              <div class="metric-tile">
+                <div class="metric-label">Angles</div>
+                <div id="diagAngleBalance" class="metric-val">1 distinct</div>
+              </div>
+              <div class="metric-tile">
+                <div class="metric-label">Movement</div>
+                <div id="diagMotionBalance" class="metric-val">1 distinct</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Sequence Storyboard Strip (Click any shot to edit) -->
+      <div class="card" style="padding:18px 20px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h3 style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#fff;">Sequence Storyboard Strip</h3>
+            <span id="timelineTargetNote" class="mono" style="font-size:11px;color:var(--text-muted);">(Target: 8 shots)</span>
+            <span style="font-size:11px;color:var(--cyan-light);">• Click any shot card to edit</span>
+          </div>
+          <span id="timelineCountText" class="mono" style="font-size:12px;font-weight:700;color:var(--amber-light);">0 shots recorded</span>
+        </div>
+
+        <div id="shotTimelineContainer" class="timeline-row">
+          <div style="font-size:12px;color:var(--text-dim);font-style:italic;padding:12px 0;">
+            No shots recorded yet. Configure Shot #1 above and click "Approve &amp; Record Shot".
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== VIEW 3: FINAL SHOT LIST & EXPORT ==================== -->
+    <section id="viewShotList" class="hidden stack">
+
+      <div class="export-bar no-print">
+        <div class="export-row">
+          <div>
+            <h2 style="font-size:17px;font-weight:800;color:#fff;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span>📄 Official Production Shot List &amp; Call Sheet</span>
+              <span id="exportShotCountBadge" class="brand-pill">0 Shots</span>
+              <span class="version-pill">v3.0</span>
+            </h2>
+            <p style="font-size:12px;color:var(--text-muted);margin-top:2px;">Formatted for camera crews, assistant directors, and classroom submission.</p>
+          </div>
+
+          <div class="export-actions">
+            <button type="button" onclick="copyDocumentToClipboard()" class="btn btn-primary">📋 Copy Full Document</button>
+            <button type="button" onclick="openDocumentModal()" class="btn btn-secondary">📄 View / Select Text</button>
+            <button type="button" onclick="downloadShotListText()" class="btn btn-secondary">💾 Save .txt</button>
+            <button type="button" onclick="downloadShotListCsv()" class="btn btn-secondary">📊 Save .csv</button>
+            <button type="button" onclick="safePrint()" class="btn btn-secondary">🖨️ Print / Save PDF</button>
+          </div>
+        </div>
+
+        <div class="tip-strip">
+          <span><strong style="color:var(--amber-light);">💡 Classroom Tip:</strong> Click <strong>"Print / Save PDF"</strong> to save a clean black-and-white PDF to turn in, or <strong>"Copy Full Document"</strong> to paste straight into Google Docs or Word.</span>
+          <button type="button" onclick="downloadShotListJson()" class="mono" style="font-size:11px;color:var(--text-muted);text-decoration:underline;">Download JSON Backup</button>
+        </div>
+      </div>
+
+      <div class="card print-card" style="padding:28px;">
+        <div style="border-bottom:1px solid var(--border);padding-bottom:18px;margin-bottom:20px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;">
+          <div>
+            <div class="mono" style="font-size:11px;letter-spacing:0.12em;color:var(--amber-light);font-weight:700;text-transform:uppercase;">OFFICIAL CAMERA SHOT LIST • FRAMECOACH v3.0</div>
+            <h1 id="printSceneHeading" style="font-size:22px;font-weight:800;color:#fff;margin-top:4px;">INT. BASEMENT INTERROGATION ROOM - NIGHT</h1>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:6px;display:flex;flex-wrap:wrap;gap:10px;">
+              <span id="printTargetShots">Total Shots Planned: 8</span>
+              <span>•</span>
+              <span id="printDateString">Production Date</span>
+            </div>
+            <p id="printSceneSummary" style="font-size:12px;color:#cbd5e1;margin-top:8px;font-style:italic;max-width:680px;"></p>
+          </div>
+          <div class="print-box" style="padding:12px 16px;border-radius:12px;background:var(--bg-panel);border:1px solid var(--border);min-width:220px;">
+            <span class="mono" style="font-size:10px;text-transform:uppercase;color:var(--text-muted);display:block;">Core Emotional Heartbeat</span>
+            <span id="printEmotionalCore" style="font-size:12.5px;font-weight:600;color:var(--amber-light);">Suffocating paranoia</span>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="shot-table">
+            <thead>
+              <tr>
+                <th style="width:62px;text-align:center;">Shot #</th>
+                <th>Type &amp; Angle</th>
+                <th>Movement</th>
+                <th>Subject / Detail</th>
+                <th>Action &amp; Narrative Beat</th>
+                <th>Directorial Justification</th>
+                <th style="width:86px;text-align:center;">Takes</th>
+              </tr>
+            </thead>
+            <tbody id="shotListTableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="noShotsPrompt" style="text-align:center;padding:42px 16px;color:var(--text-dim);">
+          <p style="font-size:14px;margin-bottom:12px;">No shots recorded yet.</p>
+          <button type="button" onclick="switchMainTab('coach')" class="btn btn-primary">Go to Shot Coach →</button>
+        </div>
+
+        <div class="signoff-row" style="margin-top:24px;">
+          <div style="max-width:460px;">
+            <strong style="color:#e2e8f0;display:block;margin-bottom:4px;">Director's Set Notes:</strong>
+            <p style="font-style:italic;font-size:11.5px;line-height:1.5;">
+              Verify eyelines adhere to the 180-degree axis across coverage shots. Confirm framing headroom and focus marks before rolling camera.
+            </p>
+          </div>
+          <div class="mono" style="display:flex;gap:28px;font-size:11px;">
+            <div>
+              <span style="color:var(--text-dim);display:block;">Director Sign-off</span>
+              <div class="sig-line"></div>
+            </div>
+            <div>
+              <span style="color:var(--text-dim);display:block;">DoP Sign-off</span>
+              <div class="sig-line"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Modal -->
+  <div id="documentModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="modalTitle" style="font-size:14px;font-weight:700;color:#fff;">📄 Final Production Shot List Document (v3.0)</h3>
+          <p style="font-size:11px;color:var(--text-muted);">Ready to copy into Google Docs, Word, or save locally</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button type="button" onclick="copyDocumentFromModal()" class="btn btn-primary">📋 Copy All Text</button>
+          <button type="button" onclick="closeDocumentModal()" class="btn btn-secondary" aria-label="Close modal">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <textarea id="documentModalTextarea" readonly class="modal-textarea"></textarea>
+      </div>
+      <div class="modal-foot">
+        <span>Tip: Press Ctrl+C / Cmd+C after selecting or click "Copy All Text".</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" onclick="downloadShotListText()" class="btn btn-secondary">💾 Save .txt</button>
+          <button type="button" onclick="downloadShotListCsv()" class="btn btn-secondary">📊 Save .csv</button>
+          <button type="button" onclick="closeDocumentModal()" class="btn btn-ghost">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastNotification" class="toast hidden no-print" role="status" aria-live="polite">
+    <span id="toastIcon">✓</span>
+    <span id="toastMessage">Saved</span>
+  </div>
+
+  <script>
+    const APP_VERSION = 'v3.0';
+    const STORAGE_KEY = 'framecoach_student_state_v3';
+    const LEGACY_STORAGE_KEY = 'framecoach_student_state_v2';
+
+    const defaultState = {
+      version: APP_VERSION,
+      scene: {
+        title: "INT. BASEMENT INTERROGATION ROOM - NIGHT",
+        targetShots: 8,
+        summary: "Detective Ramos pressures a handcuffed Marcus with physical evidence; Marcus struggles to maintain his composure.",
+        script: "Detective Ramos locks the heavy steel door. A single tungsten bulb hums above a scarred metal table. Marcus sits across, handcuffed, his knuckles white. Ramos places a bloody lighter on the metal between them without uttering a word. Marcus exhales, eyes darting toward the mirror.",
+        emotion: "Suffocating paranoia and the imminent collapse of psychological defense"
+      },
+      viewfinder: {
+        actorGender: "male",
+        secondActorGender: "female",
+        insertProp: "lighter",
+        showGrid: true
+      },
+      currentShot: {
+        number: 1,
+        type: "MS",
+        angle: "Eye-Level",
+        movement: "Static",
+        position: "45° Three-Quarter",
+        detailFocus: "",
+        justification: "",
+        action: ""
+      },
+      editingIndex: null,
+      shotList: []
+    };
+
+    const coachQuestions = [
+      "What is the very first visual you want the audience to experience to set the tone?",
+      "Now that the space is anchored, how do we shift focus onto the primary character's emotional reaction?",
+      "How will the camera reflect the rising conflict or subtext here? Consider movement or a tighter angle.",
+      "We need to clarify spatial geography or character dynamics — consider a 2-Shot, OTS, or a bold angle shift.",
+      "Is there a crucial prop, gesture, or clue the audience needs to notice? An Insert Shot or ECU can heighten tension.",
+      "What reaction or micro-expression will the audience look for in this key beat?",
+      "How can we introduce visual variety now so the editing rhythm stays energetic?",
+      "As the tension peaks, how should the camera move to mirror their psychological state?",
+      "What detail or cutaway punctuates the consequence of this scene?",
+      "How will you bring the sequence to a visual close that leaves a lingering emotional impact?"
+    ];
+
+    const sampleScenes = {
+      interrogation: {
+        title: "INT. BASEMENT INTERROGATION ROOM - NIGHT",
+        targetShots: 8,
+        summary: "Detective Ramos pressures a handcuffed Marcus with a bloody piece of evidence; Marcus attempts to hide his panic.",
+        script: "Detective Ramos locks the heavy steel door. A single tungsten bulb hums above a scarred metal table. Marcus sits handcuffed, knuckles white. Ramos places a bloody lighter on the metal between them. Marcus exhales, eyes darting toward the two-way mirror.",
+        emotion: "Suffocating paranoia and the psychological breaking of trust"
+      },
+      farewell: {
+        title: "EXT. TRAIN PLATFORM - DUSK (RAIN)",
+        targetShots: 8,
+        summary: "Two lovers say an unspoken goodbye in pouring rain as the commuter train engine revs to leave.",
+        script: "Steam billows from the departing commuter train. Clara clutches her soaking coat, gazing across the yellow safety line at David. David raises his hand to speak, but the deafening whistle drowns his voice. Both realize this is the last time they will stand in the same city.",
+        emotion: "Bittersweet heartbreak and the crushing helplessness of physical separation"
+      },
+      heist: {
+        title: "INT. BANK VAULT ANTECHAMBER - NIGHT",
+        targetShots: 12,
+        summary: "Elena attempts to disarm laser tripwires while the countdown reaches its final thirty seconds.",
+        script: "Laser tripwires criss-cross the polished marble. Elena balances on one foot, sweat trickling down her temple. The digital keypad timer blinks red: 00:28... 00:27. Sean whispers frantically into her earpiece: 'Cut the green wire, not the striped one!' Elena's wirecutters tremble.",
+        emotion: "Heart-pounding adrenaline, ticking-clock peril, and extreme focus"
+      }
+    };
+
+    let state = JSON.parse(JSON.stringify(defaultState));
+
+    function saveState() {
+      try {
+        const toSave = Object.assign({}, state, { version: APP_VERSION, editingIndex: null });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      } catch (e) {}
+    }
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.scene && Array.isArray(parsed.shotList)) {
+            state = Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
+            state.viewfinder = Object.assign(JSON.parse(JSON.stringify(defaultState.viewfinder)), parsed.viewfinder || {});
+            state.currentShot = Object.assign(JSON.parse(JSON.stringify(defaultState.currentShot)), parsed.currentShot || {});
+            state.editingIndex = null;
+            state.currentShot.number = state.shotList.length + 1;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function resetEntireProject() {
+      if (state.shotList.length > 0 && !confirm("Clear all recorded shots and reset your scene?")) return;
+      state = JSON.parse(JSON.stringify(defaultState));
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(LEGACY_STORAGE_KEY);
+      } catch (e) {}
+      syncAllUI();
+      showToast("Scene reset. Ready for a new project!", "success");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    let toastTimer = null;
+    function showToast(message, type) {
+      const toast = document.getElementById('toastNotification');
+      const icon = document.getElementById('toastIcon');
+      const msg = document.getElementById('toastMessage');
+      msg.textContent = message;
+      if (type === 'warning') {
+        icon.textContent = '⚠️';
+        toast.className = 'toast toast-warn no-print';
+      } else {
+        icon.textContent = '✓';
+        toast.className = 'toast no-print';
+      }
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 4200);
+    }
+
+    function handleSampleSceneSelect(val) {
+      if (val === 'custom') {
+        document.getElementById('sceneTitle').value = "";
+        document.getElementById('targetShotCount').value = "8";
+        document.getElementById('sceneSummary').value = "";
+        document.getElementById('sceneScript').value = "";
+        document.getElementById('coreEmotion').value = "";
+        return;
+      }
+      const data = sampleScenes[val];
+      if (!data) return;
+      document.getElementById('sceneTitle').value = data.title;
+      document.getElementById('targetShotCount').value = data.targetShots;
+      document.getElementById('sceneSummary').value = data.summary;
+      document.getElementById('sceneScript').value = data.script;
+      document.getElementById('coreEmotion').value = data.emotion;
+    }
+
+    function switchMainTab(tab) {
+      document.getElementById('viewSetup').classList.add('hidden');
+      document.getElementById('viewCoach').classList.add('hidden');
+      document.getElementById('viewShotList').classList.add('hidden');
+
+      document.getElementById('tabSetupBtn').classList.remove('active');
+      document.getElementById('tabCoachBtn').classList.remove('active');
+      document.getElementById('tabShotListBtn').classList.remove('active');
+
+      if (tab === 'setup') {
+        document.getElementById('viewSetup').classList.remove('hidden');
+        document.getElementById('tabSetupBtn').classList.add('active');
+      } else if (tab === 'coach') {
+        document.getElementById('viewCoach').classList.remove('hidden');
+        document.getElementById('tabCoachBtn').classList.add('active');
+        render3DViewfinder();
+      } else if (tab === 'shotlist') {
+        document.getElementById('viewShotList').classList.remove('hidden');
+        document.getElementById('tabShotListBtn').classList.add('active');
+        renderShotListTable();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startCoachingSession() {
+      state.scene.title = document.getElementById('sceneTitle').value.trim() || "INT. UNTITLED SCENE - DAY";
+      state.scene.targetShots = Math.max(2, parseInt(document.getElementById('targetShotCount').value, 10) || 8);
+      state.scene.summary = document.getElementById('sceneSummary').value.trim() || "Characters navigate the central conflict of the scene.";
+      state.scene.script = document.getElementById('sceneScript').value.trim();
+      state.scene.emotion = document.getElementById('coreEmotion').value.trim() || "Rising tension";
+
+      saveState();
+      syncSceneHeaders();
+      switchMainTab('coach');
+      updateCoachPrompt();
+      checkVarietyDirective();
+      render3DViewfinder();
+    }
+
+    function syncSceneHeaders() {
+      const s = state.scene;
+      const target = s.targetShots || 8;
+      const todayStr = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+
+      document.getElementById('activeSceneSlug').textContent = s.title;
+      document.getElementById('activeCoreEmotion').textContent = s.emotion;
+      document.getElementById('activeSceneSummaryDisplay').textContent = s.summary;
+      document.getElementById('targetShotsDisplay').textContent = `${target} shots`;
+      document.getElementById('timelineTargetNote').textContent = `(Target: ${target} shots)`;
+
+      document.getElementById('printSceneHeading').textContent = s.title;
+      document.getElementById('printTargetShots').textContent = `Shots Recorded: ${state.shotList.length} (Target: ${target})`;
+      document.getElementById('printDateString').textContent = `Production Date: ${todayStr}`;
+      document.getElementById('printSceneSummary').textContent = `Scene Summary: ${s.summary}`;
+      document.getElementById('printEmotionalCore').textContent = s.emotion;
+    }
+
+    function finishSequenceEarly() {
+      if (state.shotList.length === 0) {
+        showToast("Record at least 1 shot before viewing your final document!", "warning");
+        return;
+      }
+      if (state.editingIndex !== null) cancelEditMode(true);
+      syncSceneHeaders();
+      switchMainTab('shotlist');
+    }
+
+    // Viewfinder Controls
+    function setActorGender(gender) {
+      state.viewfinder.actorGender = gender;
+      document.getElementById('btnModelMale').classList.toggle('active', gender === 'male');
+      document.getElementById('btnModelFemale').classList.toggle('active', gender === 'female');
+      saveState();
+      render3DViewfinder();
+    }
+
+    function setSecondActorGender(gender) {
+      state.viewfinder.secondActorGender = gender;
+      document.getElementById('btnModel2Male').classList.toggle('active', gender === 'male');
+      document.getElementById('btnModel2Female').classList.toggle('active', gender === 'female');
+      saveState();
+      render3DViewfinder();
+    }
+
+    function setInsertProp(prop) {
+      state.viewfinder.insertProp = prop;
+      document.querySelectorAll('.prop-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-prop') === prop);
+      });
+      saveState();
+      render3DViewfinder();
+    }
+
+    function toggleViewfinderGrid() {
+      state.viewfinder.showGrid = !state.viewfinder.showGrid;
+      document.getElementById('btnToggleGrid').classList.toggle('active', state.viewfinder.showGrid);
+      render3DViewfinder();
+    }
+
+    function handleDetailFocusInput(val) {
+      state.currentShot.detailFocus = val;
+      render3DViewfinder();
+    }
+
+    function updateViewfinderControlVisibility() {
+      const type = state.currentShot.type;
+      const isInsert = (type === 'Insert');
+      const isECU = (type === 'ECU');
+      const isTwoPerson = (type === '2-Shot' || type === 'OTS');
+
+      document.getElementById('actorControlsWrap').classList.toggle('hidden', isInsert);
+      document.getElementById('insertPropWrap').classList.toggle('hidden', !isInsert);
+      document.getElementById('secondActorWrap').classList.toggle('hidden', !isTwoPerson);
+
+      // Show/Hide ECU & Insert Detail Input Box
+      const detailWrap = document.getElementById('detailFocusWrap');
+      const detailLabel = document.getElementById('detailFocusLabel');
+      const detailSub = document.getElementById('detailFocusSub');
+      const detailInput = document.getElementById('shotDetailFocus');
+
+      if (isECU || isInsert) {
+        detailWrap.classList.remove('hidden');
+        detailWrap.classList.toggle('ecu-mode', isECU);
+        if (isECU) {
+          detailLabel.textContent = "🔍 ECU Detail Focus";
+          detailLabel.style.color = "var(--rose-light)";
+          detailSub.textContent = "Specify the exact facial feature or micro-detail framed";
+          detailInput.placeholder = "e.g., Marcus's widening eyes, trembling fingers, bead of sweat on temple...";
+        } else {
+          detailLabel.textContent = "🔍 Insert Shot Object / Detail";
+          detailLabel.style.color = "var(--emerald-light)";
+          detailSub.textContent = "Specify the exact prop, text, or story clue being highlighted";
+          detailInput.placeholder = "e.g., Bloody silver lighter on metal table, incoming text on phone, ticking vault timer...";
+        }
+      } else {
+        detailWrap.classList.add('hidden');
+      }
+    }
+
+    // Element Pickers
+    function selectShotType(type) {
+      state.currentShot.type = type;
+      document.querySelectorAll('.shot-type-btn').forEach(btn => {
+        btn.classList.toggle('active-amber', btn.getAttribute('data-type') === type);
+      });
+      document.getElementById('shotTypeHint').textContent = type;
+      updateViewfinderControlVisibility();
+      render3DViewfinder();
+      checkVarietyDirective();
+    }
+
+    function selectCameraAngle(angle) {
+      state.currentShot.angle = angle;
+      document.querySelectorAll('.angle-btn').forEach(btn => {
+        btn.classList.toggle('active-cyan', btn.getAttribute('data-angle') === angle);
+      });
+      document.getElementById('cameraAngleHint').textContent = angle;
+      render3DViewfinder();
+      checkVarietyDirective();
+    }
+
+    function selectMovement(movement) {
+      state.currentShot.movement = movement;
+      document.querySelectorAll('.mov-btn').forEach(btn => {
+        btn.classList.toggle('active-emerald', btn.getAttribute('data-mov') === movement);
+      });
+      document.getElementById('cameraMovementHint').textContent = movement;
+      render3DViewfinder();
+      checkVarietyDirective();
+    }
+
+    function selectPosition(position) {
+      state.currentShot.position = position;
+      document.querySelectorAll('.pos-btn').forEach(btn => {
+        btn.classList.toggle('active-rose', btn.getAttribute('data-pos') === position);
+      });
+      document.getElementById('subjectPositionHint').textContent = position;
+      render3DViewfinder();
+    }
+
+    // =========================================================================
+    // TRUE 3D PERSPECTIVE STUDIO VIEWFINDER ENGINE (Zero Dependencies)
+    // =========================================================================
+
+    function v3Sub(a, b) { return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
+    function v3Add(a, b) { return [a[0]+b[0], a[1]+b[1], a[2]+b[2]]; }
+    function v3Scale(a, s) { return [a[0]*s, a[1]*s, a[2]*s]; }
+    function v3Dot(a, b) { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
+    function v3Cross(a, b) {
+      return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+    }
+    function v3Norm(a) {
+      const len = Math.hypot(a[0], a[1], a[2]) || 1;
+      return [a[0]/len, a[1]/len, a[2]/len];
+    }
+    function rotY(p, rad) {
+      const c = Math.cos(rad), s = Math.sin(rad);
+      return [p[0]*c + p[2]*s, p[1], -p[0]*s + p[2]*c];
+    }
+    function deg(d) { return d * Math.PI / 180; }
+
+    function buildCamera(W, H, shotType, angleName, positionName) {
+      const configs = {
+        'EWS':    { fov: 62, dist: 5.4,  target: [0, 0.92, 0],  lens: '18mm Ultra-Wide' },
+        'WS':     { fov: 50, dist: 3.35, target: [0, 0.94, 0],  lens: '24mm Wide' },
+        'MS':     { fov: 36, dist: 2.05, target: [0, 1.30, 0],  lens: '50mm Standard' },
+        'MCU':    { fov: 28, dist: 1.55, target: [0, 1.48, 0],  lens: '75mm Portrait' },
+        'CU':     { fov: 22, dist: 1.15, target: [0, 1.61, 0],  lens: '100mm Telephoto' },
+        'ECU':    { fov: 14, dist: 0.88, target: [0, 1.635, 0], lens: '135mm Macro' },
+        '2-Shot': { fov: 42, dist: 2.45, target: [0, 1.32, 0],  lens: '35mm Cinema' },
+        'OTS':    { fov: 34, dist: 2.10, target: [0.06, 1.44, -0.25], lens: '50mm Anamorphic' },
+        'Insert': { fov: 26, dist: 0.82, target: [0, 0.83, 0],  lens: '85mm Macro' },
+        'POV':    { fov: 52, dist: 1.95, target: [0, 1.42, 0],  lens: '28mm Eyeline' }
+      };
+
+      const cfg = configs[shotType] || configs['MS'];
+
+      let pitchDeg = 0;
+      let rollDeg = 0;
+      if (angleName.includes('Low')) pitchDeg = -22;
+      else if (angleName.includes('Worm')) pitchDeg = -44;
+      else if (angleName.includes('High')) pitchDeg = 30;
+      else if (angleName.includes('Bird')) pitchDeg = 76;
+      else if (angleName.includes('Dutch')) { pitchDeg = 0; rollDeg = -15; }
+
+      if (shotType === 'Insert' && pitchDeg === 0) pitchDeg = 14;
+      if (shotType === 'Insert' && angleName.includes('Low')) pitchDeg = -4;
+      if (shotType === 'Insert' && angleName.includes('Worm')) pitchDeg = -10;
+      if (shotType === 'Insert' && angleName.includes('High')) pitchDeg = 42;
+      if (shotType === 'Insert' && angleName.includes('Bird')) pitchDeg = 82;
+
+      let frameShiftX = 0;
+      if (shotType !== '2-Shot' && shotType !== 'OTS' && shotType !== 'Insert') {
+        if (positionName.includes('Thirds')) frameShiftX = -W * 0.16;
+        else if (positionName.includes('Off-Frame')) frameShiftX = -W * 0.14;
+        else if (positionName.includes('Profile')) frameShiftX = -W * 0.08;
+      }
+
+      const pitch = deg(pitchDeg);
+      const target = cfg.target.slice();
+      let camY = target[1] + cfg.dist * Math.sin(pitch);
+      const minCamY = (shotType === 'Insert') ? 0.78 : 0.14;
+      if (camY < minCamY) camY = minCamY;
+      const horizDist = Math.max(0.18, cfg.dist * Math.cos(pitch));
+
+      const camPos = [target[0], camY, target[2] + horizDist];
+      const forward = v3Norm(v3Sub(target, camPos));
+      const worldUp = Math.abs(forward[1]) > 0.98 ? [0, 0, -1] : [0, 1, 0];
+      let right = v3Norm(v3Cross(forward, worldUp));
+      let up = v3Cross(right, forward);
+
+      if (rollDeg !== 0) {
+        const r = deg(rollDeg);
+        const cr = Math.cos(r), sr = Math.sin(r);
+        const r2 = v3Add(v3Scale(right, cr), v3Scale(up, sr));
+        const u2 = v3Add(v3Scale(right, -sr), v3Scale(up, cr));
+        right = r2;
+        up = u2;
+      }
+
+      const focal = (H / 2) / Math.tan(deg(cfg.fov) / 2);
+
+      function project(pt) {
+        const rel = v3Sub(pt, camPos);
+        const cx = v3Dot(rel, right);
+        const cy = v3Dot(rel, up);
+        const cz = v3Dot(rel, forward);
+        if (cz <= 0.06) return null;
+        return {
+          x: W / 2 + (cx / cz) * focal + frameShiftX,
+          y: H / 2 - (cy / cz) * focal,
+          z: cz,
+          scale: focal / cz
+        };
+      }
+
+      return { camPos, target, forward, right, up, focal, pitchDeg, rollDeg, lens: cfg.lens, project };
+    }
+
+    function drawStudioRoom(ctx, W, H, cam, isInsert) {
+      const farHorizon = cam.project([cam.camPos[0], cam.camPos[1], cam.camPos[2] - 80]);
+      const horizonY = farHorizon ? farHorizon.y : (cam.pitchDeg > 0 ? -120 : H + 120);
+
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      if (cam.pitchDeg >= 55) {
+        bg.addColorStop(0, '#0c1322');
+        bg.addColorStop(1, '#111c33');
+      } else if (cam.pitchDeg <= -20) {
+        bg.addColorStop(0, '#070b14');
+        bg.addColorStop(0.55, '#0f172a');
+        bg.addColorStop(1, '#162033');
+      } else {
+        bg.addColorStop(0, '#090f1d');
+        bg.addColorStop(0.6, '#111a2e');
+        bg.addColorStop(1, '#0b1120');
+      }
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      const glowPt = cam.project(cam.target);
+      if (glowPt) {
+        const rg = ctx.createRadialGradient(glowPt.x, glowPt.y, 15, glowPt.x, glowPt.y, W * 0.45);
+        rg.addColorStop(0, 'rgba(245, 158, 11, 0.10)');
+        rg.addColorStop(0.5, 'rgba(56, 189, 248, 0.05)');
+        rg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = rg;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      function drawLine3D(a, b, color, width) {
+        const pa = cam.project(a), pb = cam.project(b);
+        if (!pa || !pb) return;
+        ctx.beginPath();
+        ctx.moveTo(pa.x, pa.y);
+        ctx.lineTo(pb.x, pb.y);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.stroke();
+      }
+
+      const gridRange = 4.5, step = 0.75;
+      for (let x = -gridRange; x <= gridRange; x += step) {
+        drawLine3D([x, 0, -4.5], [x, 0, 3.0], 'rgba(100, 116, 139, 0.22)', 1);
+      }
+      for (let z = -4.5; z <= 3.0; z += step) {
+        drawLine3D([-gridRange, 0, z], [gridRange, 0, z], 'rgba(100, 116, 139, 0.22)', 1);
+      }
+
+      drawLine3D([-4.5, 0, -3.8], [4.5, 0, -3.8], 'rgba(148, 163, 184, 0.35)', 1.5);
+      drawLine3D([-4.5, 2.8, -3.8], [4.5, 2.8, -3.8], 'rgba(100, 116, 139, 0.22)', 1);
+      for (let x = -4.5; x <= 4.5; x += 1.5) {
+        drawLine3D([x, 0, -3.8], [x, 2.8, -3.8], 'rgba(71, 85, 105, 0.2)', 1);
+      }
+
+      if (cam.pitchDeg <= -12) {
+        for (let x = -4.5; x <= 4.5; x += 1.5) {
+          drawLine3D([x, 2.8, -3.8], [x, 2.8, 2.5], 'rgba(148, 163, 184, 0.22)', 1.2);
+        }
+        for (let z = -3.8; z <= 2.5; z += 1.25) {
+          drawLine3D([-4.5, 2.8, z], [4.5, 2.8, z], 'rgba(148, 163, 184, 0.18)', 1);
+        }
+      }
+
+      if (horizonY > 12 && horizonY < H - 12 && Math.abs(cam.pitchDeg) < 55) {
+        const leftPt = cam.project([cam.camPos[0] - 50, cam.camPos[1], cam.camPos[2] - 60]);
+        const rightPt = cam.project([cam.camPos[0] + 50, cam.camPos[1], cam.camPos[2] - 60]);
+        if (leftPt && rightPt) {
+          ctx.save();
+          ctx.setLineDash([6, 6]);
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.22)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(leftPt.x, leftPt.y);
+          ctx.lineTo(rightPt.x, rightPt.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      if (isInsert) {
+        const corners = [
+          [-0.75, 0.76, -0.55], [ 0.75, 0.76, -0.55],
+          [ 0.75, 0.76,  0.55], [-0.75, 0.76,  0.55]
+        ].map(p => cam.project(p));
+
+        if (corners.every(Boolean)) {
+          ctx.beginPath();
+          ctx.moveTo(corners[0].x, corners[0].y);
+          corners.slice(1).forEach(c => ctx.lineTo(c.x, c.y));
+          ctx.closePath();
+          const tg = ctx.createLinearGradient(0, corners[0].y, 0, corners[2].y);
+          tg.addColorStop(0, '#1e293b');
+          tg.addColorStop(1, '#0f172a');
+          ctx.fillStyle = tg;
+          ctx.fill();
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      }
+    }
+
+    function collectActorPrimitives(cam, opts) {
+      const {
+        pos = [0, 0, 0],
+        bodyYawDeg = 0,
+        headYawDeg = 0,
+        gender = 'male',
+        palette = 'lead',
+        isForegroundOTS = false
+      } = opts;
+
+      const isFemale = (gender === 'female');
+      const bodyYaw = deg(bodyYawDeg);
+      const headYaw = deg(bodyYawDeg + headYawDeg);
+
+      function toBody(lx, ly, lz) {
+        const r = rotY([lx, 0, lz], bodyYaw);
+        return [pos[0] + r[0], pos[1] + ly, pos[2] + r[2]];
+      }
+      function toHead(lx, ly, lz) {
+        const r = rotY([lx, 0, lz], headYaw);
+        return [pos[0] + r[0], pos[1] + 1.62 + ly, pos[2] + r[2]];
+      }
+      function headDir(lx, ly, lz) {
+        const r = rotY([lx, 0, lz], headYaw);
+        return v3Norm([r[0], ly, r[2]]);
+      }
+
+      let skinLight, skinMid, skinDark, coatLight, coatDark, hairLight, hairDark, shirtColor;
+      if (isForegroundOTS) {
+        skinLight = '#334155'; skinMid = '#1e293b'; skinDark = '#0f172a';
+        coatLight = '#1e293b'; coatDark = '#090d16';
+        hairLight = '#1e293b'; hairDark = '#020617';
+        shirtColor = '#0f172a';
+      } else if (palette === 'secondary') {
+        skinLight = '#e2cbb8'; skinMid = '#c5a48b'; skinDark = '#8a6b55';
+        coatLight = '#38bdf8'; coatDark = '#0c4a6e';
+        hairLight = isFemale ? '#5c3a28' : '#334155';
+        hairDark  = isFemale ? '#2b1910' : '#0f172a';
+        shirtColor = '#e2e8f0';
+      } else {
+        skinLight = '#f6d5b8'; skinMid = '#d9ae8c'; skinDark = '#946b4d';
+        coatLight = isFemale ? '#e11d48' : '#d97706';
+        coatDark  = isFemale ? '#881337' : '#78350f';
+        hairLight = isFemale ? '#5b3420' : '#3b2b20';
+        hairDark  = isFemale ? '#26130a' : '#1c140e';
+        shirtColor = '#f8fafc';
+      }
+
+      const prims = [];
+
+      function addCapsule(a, b, rA, rB, c1, c2, layerBias) {
+        const pa = cam.project(a), pb = cam.project(b);
+        if (!pa || !pb) return;
+        const zAvg = (pa.z + pb.z) * 0.5 + (layerBias || 0);
+        prims.push({
+          z: zAvg,
+          draw(ctx) {
+            const ra = Math.max(1.5, rA * pa.scale);
+            const rb = Math.max(1.5, rB * pb.scale);
+            const dx = pb.x - pa.x, dy = pb.y - pa.y;
+            const len = Math.hypot(dx, dy) || 1;
+            const nx = -dy / len, ny = dx / len;
+            const grad = ctx.createLinearGradient(pa.x - nx * ra, pa.y - ny * ra, pa.x + nx * ra, pa.y + ny * ra);
+            grad.addColorStop(0, c1);
+            grad.addColorStop(1, c2);
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(pa.x + nx * ra, pa.y + ny * ra);
+            ctx.lineTo(pb.x + nx * rb, pb.y + ny * rb);
+            ctx.arc(pb.x, pb.y, rb, Math.atan2(ny, nx), Math.atan2(-ny, -nx), false);
+            ctx.lineTo(pa.x - nx * ra, pa.y - ny * ra);
+            ctx.arc(pa.x, pa.y, ra, Math.atan2(-ny, -nx), Math.atan2(ny, nx), false);
+            ctx.closePath();
+            ctx.fill();
+          }
+        });
+      }
+
+      function addSphere(center, radius, cLight, cDark, layerBias, stretchY) {
+        const p = cam.project(center);
+        if (!p) return;
+        const r = radius * p.scale;
+        if (r < 1) return;
+        prims.push({
+          z: p.z + (layerBias || 0),
+          draw(ctx) {
+            const ry = r * (stretchY || 1);
+            const g = ctx.createRadialGradient(p.x - r * 0.3, p.y - ry * 0.3, r * 0.1, p.x, p.y, Math.max(r, ry));
+            g.addColorStop(0, cLight);
+            g.addColorStop(1, cDark);
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.ellipse(p.x, p.y, r, ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+      }
+
+      const shadowP = cam.project([pos[0], 0.01, pos[2]]);
+      if (shadowP && !isForegroundOTS) {
+        prims.push({
+          z: shadowP.z + 2.0,
+          draw(ctx) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+            ctx.beginPath();
+            ctx.ellipse(shadowP.x, shadowP.y, 0.28 * shadowP.scale, 0.12 * shadowP.scale, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+      }
+
+      const shX = isFemale ? 0.185 : 0.23;
+      const waistR = isFemale ? 0.118 : 0.142;
+      const chestR = isFemale ? 0.138 : 0.165;
+      const hipX = isFemale ? 0.105 : 0.10;
+      const pantLight = isForegroundOTS ? '#0f172a' : '#334155';
+      const pantDark  = isForegroundOTS ? '#020617' : '#0f172a';
+
+      addCapsule(toBody(-hipX, 0.88, 0), toBody(-hipX * 0.95, 0.46, 0.01), 0.072, 0.056, pantLight, pantDark, 0.04);
+      addCapsule(toBody(-hipX * 0.95, 0.46, 0.01), toBody(-hipX * 0.95, 0.06, 0), 0.054, 0.042, pantLight, pantDark, 0.04);
+      addCapsule(toBody( hipX, 0.88, 0), toBody( hipX * 0.95, 0.46, 0.01), 0.072, 0.056, pantLight, pantDark, 0.04);
+      addCapsule(toBody( hipX * 0.95, 0.46, 0.01), toBody( hipX * 0.95, 0.06, 0), 0.054, 0.042, pantLight, pantDark, 0.04);
+
+      addCapsule(toBody(0, 0.90, 0), toBody(0, 1.12, 0), isFemale ? 0.15 : 0.145, waistR, coatLight, coatDark, 0.02);
+      addCapsule(toBody(0, 1.12, 0), toBody(0, 1.38, 0), waistR, chestR, coatLight, coatDark, 0.01);
+      addCapsule(toBody(-shX, 1.40, 0), toBody(shX, 1.40, 0), isFemale ? 0.068 : 0.082, isFemale ? 0.068 : 0.082, coatLight, coatDark, 0.005);
+
+      addCapsule(toBody(-shX, 1.38, 0), toBody(-(shX + 0.04), 1.10, 0.02), isFemale ? 0.048 : 0.058, isFemale ? 0.040 : 0.048, coatLight, coatDark, 0.01);
+      addCapsule(toBody(-(shX + 0.04), 1.10, 0.02), toBody(-(shX + 0.03), 0.84, 0.05), isFemale ? 0.038 : 0.045, 0.032, coatLight, coatDark, 0.01);
+      addCapsule(toBody( shX, 1.38, 0), toBody( (shX + 0.04), 1.10, 0.02), isFemale ? 0.048 : 0.058, isFemale ? 0.040 : 0.048, coatLight, coatDark, 0.01);
+      addCapsule(toBody( (shX + 0.04), 1.10, 0.02), toBody( (shX + 0.03), 0.84, 0.05), isFemale ? 0.038 : 0.045, 0.032, coatLight, coatDark, 0.01);
+
+      addSphere(toBody(-(shX + 0.03), 0.81, 0.06), 0.034, skinLight, skinDark, 0.01);
+      addSphere(toBody( (shX + 0.03), 0.81, 0.06), 0.034, skinLight, skinDark, 0.01);
+
+      const chestFront = toBody(0, 1.36, chestR * 0.92);
+      const chestNormal = v3Norm(rotY([0, 0, 1], bodyYaw));
+      const toCamChest = v3Norm(v3Sub(cam.camPos, chestFront));
+      if (!isForegroundOTS && v3Dot(chestNormal, toCamChest) > 0.05) {
+        const pL = cam.project(toBody(-0.075, 1.44, 0.085));
+        const pR = cam.project(toBody( 0.075, 1.44, 0.085));
+        const pB = cam.project(toBody( 0.000, 1.24, 0.135));
+        if (pL && pR && pB) {
+          prims.push({
+            z: Math.min(pL.z, pR.z, pB.z) - 0.02,
+            draw(ctx) {
+              ctx.fillStyle = shirtColor;
+              ctx.beginPath();
+              ctx.moveTo(pL.x, pL.y);
+              ctx.lineTo(pR.x, pR.y);
+              ctx.lineTo(pB.x, pB.y);
+              ctx.closePath();
+              ctx.fill();
+            }
+          });
+        }
+      }
+
+      addCapsule(toBody(0, 1.44, 0), toHead(0, -0.05, 0), isFemale ? 0.046 : 0.056, isFemale ? 0.044 : 0.054, skinMid, skinDark, -0.005);
+
+      const headCenter = toHead(0, 0.02, 0);
+      const headP = cam.project(headCenter);
+      const faceForward = headDir(0, 0, 1);
+      const toCamHead = v3Norm(v3Sub(cam.camPos, headCenter));
+      const faceDot = v3Dot(faceForward, toCamHead);
+
+      const craniumCenter = toHead(0, 0.035, -0.008);
+      const jawCenter = toHead(0, -0.032, 0.022);
+      const jawDark = (cam.pitchDeg < -12 && !isForegroundOTS) ? '#6b4931' : skinDark;
+
+      addSphere(jawCenter, isFemale ? 0.070 : 0.076, skinMid, jawDark, -0.01, 0.96);
+      addSphere(craniumCenter, isFemale ? 0.095 : 0.099, skinLight, skinDark, -0.012, 1.04);
+
+      const earRadius = isFemale ? 0.020 : 0.023;
+      addSphere(toHead(-0.096, 0.010, -0.005), earRadius, skinMid, skinDark, -0.005, 1.35);
+      addSphere(toHead( 0.096, 0.010, -0.005), earRadius, skinMid, skinDark, -0.005, 1.35);
+
+      if (isFemale) {
+        addSphere(toHead(0, 0.068, -0.015), 0.102, hairLight, hairDark, -0.018, 0.92);
+        addSphere(toHead(0, 0.005, -0.062), 0.092, hairLight, hairDark, 0.002, 1.15);
+        addCapsule(toHead(-0.062, 0.03, -0.035), toHead(-0.088, -0.11, -0.025), 0.044, 0.038, hairLight, hairDark, 0.004);
+        addCapsule(toHead( 0.062, 0.03, -0.035), toHead( 0.088, -0.11, -0.025), 0.044, 0.038, hairLight, hairDark, 0.004);
+        addCapsule(toHead(0, -0.01, -0.105), toHead(0, -0.16, -0.118), 0.048, 0.030, hairLight, hairDark, 0.012);
+        if (faceDot > -0.1) {
+          addCapsule(toHead(-0.06, 0.095, 0.052), toHead(0.065, 0.085, 0.048), 0.034, 0.028, hairLight, hairDark, -0.035);
+        }
+      } else {
+        addSphere(toHead(0, 0.072, -0.012), 0.098, hairLight, hairDark, -0.018, 0.82);
+        addSphere(toHead(0, 0.038, -0.048), 0.086, hairLight, hairDark, 0.002, 0.92);
+        addCapsule(toHead(-0.055, 0.092, 0.045), toHead(0.055, 0.096, 0.045), 0.030, 0.030, hairLight, hairDark, -0.032);
+      }
+
+      if (!isForegroundOTS && headP) {
+        const noseBridge = toHead(0, 0.034, 0.092);
+        const noseTip    = toHead(0, 0.004, 0.128);
+        const noseBase   = toHead(0, -0.010, 0.096);
+        const noseNormal = headDir(0, 0.05, 1);
+
+        if (v3Dot(noseNormal, toCamHead) > -0.22) {
+          const pBr = cam.project(noseBridge);
+          const pTp = cam.project(noseTip);
+          const pBs = cam.project(noseBase);
+          if (pBr && pTp && pBs) {
+            prims.push({
+              z: Math.min(pBr.z, pTp.z, pBs.z) - 0.045,
+              draw(ctx) {
+                ctx.fillStyle = skinDark;
+                ctx.beginPath();
+                ctx.moveTo(pBr.x, pBr.y);
+                ctx.lineTo(pTp.x, pTp.y);
+                ctx.lineTo(pBs.x, pBs.y);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = skinLight;
+                ctx.lineWidth = Math.max(1.5, 0.014 * pTp.scale);
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(pBr.x, pBr.y);
+                ctx.lineTo(pTp.x, pTp.y);
+                ctx.stroke();
+
+                ctx.fillStyle = skinMid;
+                ctx.beginPath();
+                ctx.arc(pTp.x, pTp.y, Math.max(1.2, 0.011 * pTp.scale), 0, Math.PI * 2);
+                ctx.fill();
+              }
+            });
+          }
+        }
+
+        [-1, 1].forEach(side => {
+          const eyePos  = toHead(side * 0.037, 0.032, 0.090);
+          const eyeNorm = headDir(side * 0.28, 0.05, 0.96);
+          const toCamEye = v3Norm(v3Sub(cam.camPos, eyePos));
+          const eyeDot = v3Dot(eyeNorm, toCamEye);
+
+          if (eyeDot > 0.14) {
+            const pe = cam.project(eyePos);
+            const pbIn = cam.project(toHead(side * 0.018, 0.052, 0.094));
+            const pbOut = cam.project(toHead(side * 0.058, 0.050, 0.082));
+            if (pe && pbIn && pbOut) {
+              const foreshorten = Math.max(0.32, Math.min(1, eyeDot * 1.15));
+              prims.push({
+                z: pe.z - 0.05,
+                draw(ctx) {
+                  const er = Math.max(1.8, 0.013 * pe.scale);
+                  ctx.fillStyle = '#f8fafc';
+                  ctx.beginPath();
+                  ctx.ellipse(pe.x, pe.y, er * foreshorten * 1.15, er * 0.72, 0, 0, Math.PI * 2);
+                  ctx.fill();
+
+                  ctx.fillStyle = '#0f172a';
+                  ctx.beginPath();
+                  ctx.ellipse(pe.x, pe.y, er * foreshorten * 0.62, er * 0.62, 0, 0, Math.PI * 2);
+                  ctx.fill();
+
+                  if (er > 3.5) {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(pe.x - er * 0.2, pe.y - er * 0.2, er * 0.18, 0, Math.PI * 2);
+                    ctx.fill();
+                  }
+
+                  ctx.strokeStyle = hairDark;
+                  ctx.lineWidth = Math.max(1.6, (isFemale ? 0.008 : 0.012) * pe.scale);
+                  ctx.lineCap = 'round';
+                  ctx.beginPath();
+                  ctx.moveTo(pbIn.x, pbIn.y);
+                  ctx.lineTo(pbOut.x, pbOut.y);
+                  ctx.stroke();
+                }
+              });
+            }
+          }
+        });
+
+        const mouthCenter = toHead(0, -0.036, 0.093);
+        const mouthNorm = headDir(0, -0.12, 0.99);
+        const toCamMouth = v3Norm(v3Sub(cam.camPos, mouthCenter));
+        if (v3Dot(mouthNorm, toCamMouth) > 0.05) {
+          const pML = cam.project(toHead(-0.024, -0.036, 0.088));
+          const pMC = cam.project(toHead( 0.000, -0.037, 0.098));
+          const pMR = cam.project(toHead( 0.024, -0.036, 0.088));
+          if (pML && pMC && pMR) {
+            prims.push({
+              z: pMC.z - 0.048,
+              draw(ctx) {
+                ctx.strokeStyle = isFemale ? '#9f1239' : '#6b4228';
+                ctx.lineWidth = Math.max(1.6, (isFemale ? 0.012 : 0.009) * pMC.scale);
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(pML.x, pML.y);
+                ctx.quadraticCurveTo(pMC.x, pMC.y, pMR.x, pMR.y);
+                ctx.stroke();
+              }
+            });
+          }
+        }
+      }
+
+      return prims;
+    }
+
+    function drawInsertProp3D(ctx, cam, propType) {
+      function projPoly(pts) {
+        const res = pts.map(p => cam.project(p));
+        return res.every(Boolean) ? res : null;
+      }
+
+      function drawBox(cx, cy, cz, sx, sy, sz, yawDeg, topColor, frontColor, sideColor) {
+        const r = deg(yawDeg || 0);
+        const hx = sx/2, hy = sy/2, hz = sz/2;
+        const corners = [
+          [-hx, -hy, -hz], [ hx, -hy, -hz], [ hx, -hy,  hz], [-hx, -hy,  hz],
+          [-hx,  hy, -hz], [ hx,  hy, -hz], [ hx,  hy,  hz], [-hx,  hy,  hz]
+        ].map(p => {
+          const rp = rotY(p, r);
+          return [cx + rp[0], cy + rp[1], cz + rp[2]];
+        });
+
+        const faces = [
+          { idx: [4,5,6,7], color: topColor },
+          { idx: [3,2,6,7], color: frontColor },
+          { idx: [1,2,6,5], color: sideColor },
+          { idx: [0,3,7,4], color: sideColor },
+          { idx: [0,1,5,4], color: frontColor }
+        ];
+
+        const drawList = [];
+        faces.forEach(f => {
+          const pts = f.idx.map(i => corners[i]);
+          const p2d = projPoly(pts);
+          if (!p2d) return;
+          const avgZ = p2d.reduce((acc, v) => acc + v.z, 0) / 4;
+          drawList.push({ z: avgZ, p2d, color: f.color });
+        });
+
+        drawList.sort((a, b) => b.z - a.z);
+        drawList.forEach(item => {
+          ctx.fillStyle = item.color;
+          ctx.beginPath();
+          ctx.moveTo(item.p2d[0].x, item.p2d[0].y);
+          item.p2d.slice(1).forEach(pt => ctx.lineTo(pt.x, pt.y));
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        });
+      }
+
+      const sp = cam.project([0, 0.765, 0]);
+      if (sp) {
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.beginPath();
+        ctx.ellipse(sp.x, sp.y + 4, 0.14 * sp.scale, 0.07 * sp.scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (propType === 'lighter') {
+        drawBox(0, 0.815, 0, 0.068, 0.105, 0.026, -18, '#e2e8f0', '#94a3b8', '#64748b');
+        drawBox(-0.048, 0.885, -0.01, 0.055, 0.022, 0.026, -18, '#cbd5e1', '#64748b', '#475569');
+        const flameBase = cam.project([0.005, 0.88, 0]);
+        const flameTip  = cam.project([0.005, 0.96, 0]);
+        if (flameBase && flameTip) {
+          const gr = ctx.createRadialGradient(flameBase.x, (flameBase.y + flameTip.y)/2, 2, flameBase.x, (flameBase.y + flameTip.y)/2, 46);
+          gr.addColorStop(0, 'rgba(254, 243, 199, 0.95)');
+          gr.addColorStop(0.35, 'rgba(245, 158, 11, 0.75)');
+          gr.addColorStop(1, 'rgba(245, 158, 11, 0)');
+          ctx.fillStyle = gr;
+          ctx.beginPath();
+          ctx.arc(flameBase.x, (flameBase.y + flameTip.y)/2, 46, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.moveTo(flameTip.x, flameTip.y);
+          ctx.quadraticCurveTo(flameBase.x + 12, (flameBase.y + flameTip.y)/2, flameBase.x, flameBase.y);
+          ctx.quadraticCurveTo(flameBase.x - 12, (flameBase.y + flameTip.y)/2, flameTip.x, flameTip.y);
+          ctx.fill();
+        }
+      } else if (propType === 'phone') {
+        drawBox(0, 0.775, 0, 0.115, 0.014, 0.21, 14, '#0f172a', '#334155', '#1e293b');
+        const scrPts = projPoly([
+          rotY([-0.048, 0, -0.092], deg(14)),
+          rotY([ 0.048, 0, -0.092], deg(14)),
+          rotY([ 0.048, 0,  0.092], deg(14)),
+          rotY([-0.048, 0,  0.092], deg(14))
+        ].map(p => [p[0], 0.784, p[2]]));
+        if (scrPts) {
+          ctx.fillStyle = '#0ea5e9';
+          ctx.globalAlpha = 0.22;
+          ctx.beginPath();
+          ctx.moveTo(scrPts[0].x, scrPts[0].y);
+          scrPts.slice(1).forEach(pt => ctx.lineTo(pt.x, pt.y));
+          ctx.closePath();
+          ctx.fill();
+          ctx.globalAlpha = 1;
+
+          const cx = (scrPts[0].x + scrPts[2].x) / 2;
+          const cy = (scrPts[0].y + scrPts[2].y) / 2;
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.9)';
+          ctx.fillRect(cx - 56, cy - 12, 112, 24);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 10px ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('1 NEW MESSAGE', cx, cy + 3);
+          ctx.textAlign = 'start';
+        }
+      } else if (propType === 'watch') {
+        drawBox(0, 0.774, 0, 0.048, 0.012, 0.26, -22, '#334155', '#1e293b', '#0f172a');
+        const faceP = cam.project([0, 0.79, 0]);
+        if (faceP) {
+          const r = 0.056 * faceP.scale;
+          const ry = r * Math.max(0.32, Math.abs(Math.sin(deg(Math.max(16, Math.abs(cam.pitchDeg))))));
+          ctx.fillStyle = '#cbd5e1';
+          ctx.beginPath();
+          ctx.ellipse(faceP.x, faceP.y, r * 1.12, ry * 1.12, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#020617';
+          ctx.beginPath();
+          ctx.ellipse(faceP.x, faceP.y, r * 0.94, ry * 0.94, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#f8fafc';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(faceP.x, faceP.y);
+          ctx.lineTo(faceP.x + r * 0.45, faceP.y - ry * 0.35);
+          ctx.moveTo(faceP.x, faceP.y);
+          ctx.lineTo(faceP.x - r * 0.2, faceP.y - ry * 0.65);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#f43f5e';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(faceP.x, faceP.y);
+          ctx.lineTo(faceP.x + r * 0.65, faceP.y + ry * 0.25);
+          ctx.stroke();
+        }
+      } else {
+        drawBox(-0.02, 0.772, 0, 0.28, 0.012, 0.20, -10, '#d6b88d', '#a68960', '#8c7049');
+        const stampP = cam.project([-0.05, 0.782, 0.03]);
+        if (stampP) {
+          ctx.save();
+          ctx.translate(stampP.x, stampP.y);
+          ctx.rotate(-0.18);
+          ctx.strokeStyle = '#be123c';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(-48, -11, 96, 22);
+          ctx.fillStyle = '#be123c';
+          ctx.font = 'bold 11px ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('CONFIDENTIAL', 0, 4);
+          ctx.restore();
+        }
+        const kHead = cam.project([0.08, 0.788, -0.02]);
+        const kTip  = cam.project([0.16, 0.788,  0.04]);
+        if (kHead && kTip) {
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(kHead.x, kHead.y);
+          ctx.lineTo(kTip.x, kTip.y);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(kHead.x, kHead.y, 12, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+    }
+
+    function drawViewfinderHUD(ctx, W, H, cam, shotType, movement, position) {
+      if (state.viewfinder.showGrid) {
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(W / 3, 0); ctx.lineTo(W / 3, H);
+        ctx.moveTo((W * 2) / 3, 0); ctx.lineTo((W * 2) / 3, H);
+        ctx.moveTo(0, H / 3); ctx.lineTo(W, H / 3);
+        ctx.moveTo(0, (H * 2) / 3); ctx.lineTo(W, (H * 2) / 3);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(W/2 - 10, H/2); ctx.lineTo(W/2 + 10, H/2);
+      ctx.moveTo(W/2, H/2 - 10); ctx.lineTo(W/2, H/2 + 10);
+      ctx.stroke();
+
+      if (shotType === 'POV') {
+        const vig = ctx.createRadialGradient(W/2, H/2, H * 0.35, W/2, H/2, W * 0.65);
+        vig.addColorStop(0, 'rgba(0,0,0,0)');
+        vig.addColorStop(1, 'rgba(2,6,23,0.75)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      ctx.save();
+      ctx.font = 'bold 13px ui-monospace, monospace';
+      if (movement.includes('Push-In')) {
+        ctx.strokeStyle = '#10b981'; ctx.fillStyle = '#10b981'; ctx.lineWidth = 2.5;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(W/2, H - 72); ctx.lineTo(W/2, H - 125); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(W/2, H - 135); ctx.lineTo(W/2 - 9, H - 118); ctx.lineTo(W/2 + 9, H - 118); ctx.closePath(); ctx.fill();
+        ctx.fillText('DOLLY PUSH-IN', W/2 + 14, H - 96);
+      } else if (movement.includes('Pull-Out')) {
+        ctx.strokeStyle = '#10b981'; ctx.fillStyle = '#10b981'; ctx.lineWidth = 2.5;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(W/2, H - 132); ctx.lineTo(W/2, H - 80); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(W/2, H - 68); ctx.lineTo(W/2 - 9, H - 85); ctx.lineTo(W/2 + 9, H - 85); ctx.closePath(); ctx.fill();
+        ctx.fillText('DOLLY PULL-OUT', W/2 + 14, H - 98);
+      } else if (movement.includes('Pan')) {
+        ctx.strokeStyle = '#10b981'; ctx.fillStyle = '#10b981'; ctx.lineWidth = 2.5;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(W/2 - 50, H - 72); ctx.lineTo(W/2 + 55, H - 72); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(W/2 + 68, H - 72); ctx.lineTo(W/2 + 50, H - 81); ctx.lineTo(W/2 + 50, H - 63); ctx.closePath(); ctx.fill();
+        ctx.fillText('PAN / TILT', W/2 - 42, H - 84);
+      } else if (movement.includes('Tracking') || movement.includes('Steadicam')) {
+        ctx.strokeStyle = '#10b981'; ctx.fillStyle = '#10b981'; ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(W/2 - 80, H - 72); ctx.lineTo(W/2 + 80, H - 72); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(W/2 - 92, H - 72); ctx.lineTo(W/2 - 74, H - 80); ctx.lineTo(W/2 - 74, H - 64); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(W/2 + 92, H - 72); ctx.lineTo(W/2 + 74, H - 80); ctx.lineTo(W/2 + 74, H - 64); ctx.closePath(); ctx.fill();
+        ctx.fillText(movement.includes('Steadicam') ? 'STEADICAM GLIDE' : 'TRACKING DOLLY', W/2 - 58, H - 84);
+      } else if (movement.includes('Handheld')) {
+        ctx.strokeStyle = '#f43f5e'; ctx.fillStyle = '#f43f5e'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(W/2 - 55, H - 76);
+        ctx.quadraticCurveTo(W/2 - 25, H - 92, W/2, H - 74);
+        ctx.quadraticCurveTo(W/2 + 25, H - 58, W/2 + 55, H - 76);
+        ctx.stroke();
+        ctx.fillText('HANDHELD MOTION', W/2 - 64, H - 94);
+      }
+      ctx.restore();
+
+      if (position.includes('Off-Frame') && shotType !== 'Insert') {
+        const hp = cam.project([0, 1.62, 0]);
+        if (hp) {
+          ctx.save();
+          ctx.setLineDash([5, 5]);
+          ctx.strokeStyle = '#38bdf8';
+          ctx.fillStyle = '#38bdf8';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(hp.x + 36, hp.y);
+          ctx.lineTo(Math.min(W - 42, hp.x + 240), hp.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          const tipX = Math.min(W - 34, hp.x + 248);
+          ctx.beginPath();
+          ctx.moveTo(tipX, hp.y);
+          ctx.lineTo(tipX - 12, hp.y - 6);
+          ctx.lineTo(tipX - 12, hp.y + 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.font = 'bold 11px ui-monospace, monospace';
+          ctx.fillText('LOOK ROOM / EYELINE →', hp.x + 52, hp.y - 10);
+          ctx.restore();
+        }
+      }
+
+      // If custom ECU or Insert detail text is entered, draw a sleek top-center slate callout inside the viewfinder
+      const customDetail = (state.currentShot.detailFocus || "").trim();
+      if ((shotType === 'ECU' || shotType === 'Insert') && customDetail) {
+        ctx.save();
+        const label = `${shotType === 'ECU' ? 'ECU DETAIL' : 'INSERT'}: ${customDetail.toUpperCase()}`;
+        ctx.font = 'bold 12px ui-monospace, monospace';
+        const metrics = ctx.measureText(label);
+        const boxW = Math.min(W - 90, metrics.width + 26);
+        const bx = (W - boxW) / 2;
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.82)';
+        ctx.strokeStyle = shotType === 'ECU' ? 'rgba(244, 63, 94, 0.7)' : 'rgba(16, 185, 129, 0.7)';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(bx, 18, boxW, 26);
+        ctx.strokeRect(bx, 18, boxW, 26);
+        ctx.fillStyle = shotType === 'ECU' ? '#fda4af' : '#6ee7b7';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, W / 2, 35, boxW - 16);
+        ctx.restore();
+      }
+
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2.5;
+      const m = 18, l = 24;
+      ctx.beginPath();
+      ctx.moveTo(m, m + l); ctx.lineTo(m, m); ctx.lineTo(m + l, m);
+      ctx.moveTo(W - m - l, m); ctx.lineTo(W - m, m); ctx.lineTo(W - m, m + l);
+      ctx.moveTo(m, H - m - l); ctx.lineTo(m, H - m); ctx.lineTo(m + l, H - m);
+      ctx.moveTo(W - m - l, H - m); ctx.lineTo(W - m, H - m); ctx.lineTo(W - m, H - m - l);
+      ctx.stroke();
+    }
+
+    function render3DViewfinder() {
+      const canvas = document.getElementById('viewfinderCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+
+      const { type, angle, movement, position, detailFocus } = state.currentShot;
+      const { actorGender, secondActorGender, insertProp } = state.viewfinder;
+      const cleanDetail = (detailFocus || "").trim();
+
+      document.getElementById('badgeShotCode').textContent = `${type} • ${angle.toUpperCase()} • ${movement.toUpperCase()}`;
+      if (type === 'Insert') {
+        document.getElementById('badgePositionCode').textContent = cleanDetail ? `INSERT: ${cleanDetail.toUpperCase()}` : `PROP: ${insertProp.toUpperCase()}`;
+      } else if (type === 'ECU' && cleanDetail) {
+        document.getElementById('badgePositionCode').textContent = `DETAIL: ${cleanDetail.toUpperCase()}`;
+      } else {
+        document.getElementById('badgePositionCode').textContent = position.toUpperCase();
+      }
+
+      const cam = buildCamera(W, H, type, angle, position);
+      document.getElementById('viewfinderFocalLength').textContent = cam.lens;
+      const pitchLabel = cam.rollDeg !== 0 ? `ROLL ${cam.rollDeg}°` : `PITCH ${cam.pitchDeg > 0 ? '+' : ''}${cam.pitchDeg}°`;
+      document.getElementById('vfPitchReadout').textContent = pitchLabel;
+
+      drawStudioRoom(ctx, W, H, cam, type === 'Insert');
+
+      if (type === 'Insert') {
+        drawInsertProp3D(ctx, cam, insertProp);
+      } else {
+        let bodyYaw = 0, headYaw = 0;
+        if (position.includes('Frontal'))          { bodyYaw = 0;   headYaw = 0; }
+        else if (position.includes('45°'))         { bodyYaw = 38;  headYaw = 6; }
+        else if (position.includes('Profile'))     { bodyYaw = 86;  headYaw = 4; }
+        else if (position.includes('Off-Frame'))   { bodyYaw = 26;  headYaw = 34; }
+        else if (position.includes('Back'))        { bodyYaw = 180; headYaw = 0; }
+        else if (position.includes('Thirds'))      { bodyYaw = 30;  headYaw = 10; }
+
+        let allPrims = [];
+        if (type === '2-Shot') {
+          let aYaw = 28, bYaw = -28, aHead = 16, bHead = -16;
+          if (position.includes('Frontal'))        { aYaw = 0;   bYaw = 0;    aHead = 0;   bHead = 0; }
+          else if (position.includes('Profile'))   { aYaw = 84;  bYaw = -84;  aHead = 4;   bHead = -4; }
+          else if (position.includes('Back'))      { aYaw = 170; bYaw = -170; aHead = 0;   bHead = 0; }
+          else if (position.includes('Off-Frame')) { aYaw = 35;  bYaw = 35;   aHead = 25;  bHead = 25; }
+
+          allPrims = allPrims.concat(
+            collectActorPrimitives(cam, { pos: [-0.40, 0, 0], bodyYawDeg: aYaw, headYawDeg: aHead, gender: actorGender, palette: 'lead' }),
+            collectActorPrimitives(cam, { pos: [ 0.40, 0, 0], bodyYawDeg: bYaw, headYawDeg: bHead, gender: secondActorGender, palette: 'secondary' })
+          );
+        } else if (type === 'OTS') {
+          allPrims = allPrims.concat(
+            collectActorPrimitives(cam, { pos: [-0.38, -0.04, 0.92], bodyYawDeg: 155, headYawDeg: 8, gender: secondActorGender, palette: 'secondary', isForegroundOTS: true }),
+            collectActorPrimitives(cam, { pos: [ 0.22, 0, -0.35], bodyYawDeg: -22, headYawDeg: -8, gender: actorGender, palette: 'lead' })
+          );
+        } else {
+          allPrims = collectActorPrimitives(cam, {
+            pos: [0, 0, 0],
+            bodyYawDeg: bodyYaw,
+            headYawDeg: headYaw,
+            gender: actorGender,
+            palette: 'lead'
+          });
+        }
+
+        allPrims.sort((a, b) => b.z - a.z);
+        allPrims.forEach(p => p.draw(ctx));
+      }
+
+      drawViewfinderHUD(ctx, W, H, cam, type, movement, position);
+      updateCoachVisualAndFlowAssessment();
+    }
+
+    // =========================================================================
+    // COACH VISUAL & FLOW ANALYSIS + VARIETY DIRECTIVE (Context-Aware for Edit)
+    // =========================================================================
+
+    function getPrecedingShots() {
+      if (state.editingIndex !== null && state.editingIndex >= 0) {
+        return state.shotList.slice(0, state.editingIndex);
+      }
+      return state.shotList;
+    }
+
+    function updateCoachVisualAndFlowAssessment() {
+      const { type, angle, movement, position, number, detailFocus } = state.currentShot;
+      const emotion = state.scene.emotion || "high tension";
+      const prevShots = getPrecedingShots();
+      const cleanDetail = (detailFocus || "").trim();
+
+      const framingMap = {
+        EWS: "Expansive landscape scale where the character is dwarfed by the room, establishing mood and isolation.",
+        WS:  "Full-body coverage framing complete physical geography, spatial distance, and character posture.",
+        MS:  "Classic waist-up composition balancing body language with clear facial expression.",
+        MCU: "Chest-up intimacy focusing on spoken conflict, subtle head turns, and reactions.",
+        CU:  "Tight facial framing magnifying the eyes, breathing, and raw emotional vulnerability.",
+        ECU: cleanDetail
+          ? `Ultra-tight Extreme Close-Up isolating "${cleanDetail}" for maximum dramatic pressure.`
+          : "Ultra-tight framing locked onto the eyes or a key micro-detail for maximum dramatic pressure.",
+        '2-Shot': "Frames two characters together in the same shot to highlight their physical distance, chemistry, or power tension.",
+        OTS: "Over-the-shoulder coverage anchoring the 180° conversational axis while giving depth through the foreground shoulder.",
+        Insert: cleanDetail
+          ? `Tight Insert Shot isolating "${cleanDetail}" so the audience immediately locks onto this story detail.`
+          : `Tight detail shot isolating a narrative prop (${state.viewfinder.insertProp}) so the audience catches a crucial story clue.`,
+        POV: "First-person subjective angle putting the viewer directly inside the character's optical viewpoint."
+      };
+
+      const posPhrase = (type === 'Insert') ? `focused squarely on the object` : `with subject staged in ${position}`;
+      document.getElementById('coachFramingDescription').textContent =
+        `${framingMap[type] || ""} Captured from ${angle} with ${movement.toLowerCase()} camera movement, ${posPhrase}.`;
+
+      let flowText = "";
+      let continuityStatus = "Initial Setup";
+      let isAlert = false;
+
+      if (prevShots.length === 0) {
+        flowText = `"As Shot #1, this is the audience's doorway into the scene. Opening with a ${type} from ${angle} immediately signals ${emotion}. Make sure Shot #2 shifts scale or perspective to move the story forward."`;
+      } else {
+        const prev = prevShots[prevShots.length - 1];
+        if (prev.type === type && type !== 'OTS') {
+          continuityStatus = "Repeated Scale Alert";
+          isAlert = true;
+          flowText = `"Cutting from Shot #${prev.number} (${prev.type}) into another ${type} can feel like an accidental jump cut unless you significantly shift camera axis or angle. Consider punching in, pulling back, or using an Insert/OTS."`;
+        } else if (type === 'Insert') {
+          continuityStatus = "Smart Detail Cutaway";
+          flowText = `"Cutting from Shot #${prev.number} (${prev.type}) into an Insert Shot${cleanDetail ? ` of ${cleanDetail}` : ''} directs the audience's eye straight to the story clue and gives your editor a clean pacing bridge."`;
+        } else if (prev.type === 'Insert') {
+          continuityStatus = "Strong Reaction Return";
+          flowText = `"Returning from the Insert Shot into a ${type} lets the audience immediately read the character's emotional reaction to that detail."`;
+        } else if (prev.type === '2-Shot' && (type === 'OTS' || type === 'MCU' || type === 'CU')) {
+          continuityStatus = "Textbook Coverage Flow";
+          flowText = `"Moving from a 2-Shot into ${type} is classic TV storytelling — you established the pair's geography and now isolate the emotional stakes."`;
+        } else if (type === 'OTS' && prev.type === 'OTS') {
+          continuityStatus = "180° Axis Pairing";
+          flowText = `"Classic shot/reverse-shot dialogue coverage. Keep both cameras on the same side of the 180-degree line so eyelines match cleanly."`;
+        } else if ((prev.type === 'WS' || prev.type === 'EWS') && (type === 'CU' || type === 'ECU')) {
+          continuityStatus = "Dramatic Scale Jump";
+          flowText = `"Jumping straight from a wide shot into a tight close-up creates sharp dramatic punctuation for ${emotion}. If you want gentler pacing, step through a Medium Shot first."`;
+        } else {
+          continuityStatus = "Dynamic Cut Flow";
+          flowText = `"Cutting from Shot #${prev.number} (${prev.type}, ${prev.angle}) to Shot #${number} (${type}, ${angle}) delivers crisp visual contrast and keeps editing rhythm strong."`;
+        }
+      }
+
+      document.getElementById('coachFlowAssessment').textContent = flowText;
+      const badge = document.getElementById('shotContinuityBadge');
+      badge.textContent = continuityStatus;
+      badge.className = isAlert ? "status-pill status-warn" : "status-pill status-ok";
+    }
+
+    function checkVarietyDirective() {
+      const alertBox = document.getElementById('varietyAlertBox');
+      const alertText = document.getElementById('varietyAlertText');
+      const alternativesDiv = document.getElementById('varietyAlternatives');
+      const prevShots = getPrecedingShots();
+      const { type: currentType, movement: currentMov } = state.currentShot;
+
+      let issue = false, message = "", suggestions = [];
+
+      if (prevShots.length >= 1) {
+        const last = prevShots[prevShots.length - 1];
+        if (last.type === currentType && currentType !== 'OTS') {
+          issue = true;
+          message = `You are following Shot #${last.number} (${last.type}) with another ${currentType}. Consecutive identical shot scales can stall pacing or feel like a jump cut — explain your intent or try an alternative:`;
+          if (currentType === 'MS' || currentType === 'WS' || currentType === 'EWS' || currentType === '2-Shot') {
+            suggestions.push({ label: "Punch in to MCU", action: () => selectShotType('MCU') });
+            suggestions.push({ label: "Cut to OTS", action: () => selectShotType('OTS') });
+            suggestions.push({ label: "Cut to Insert Shot", action: () => selectShotType('Insert') });
+          } else {
+            suggestions.push({ label: "Pull back to 2-Shot", action: () => selectShotType('2-Shot') });
+            suggestions.push({ label: "Cut to Insert Shot", action: () => selectShotType('Insert') });
+          }
+        }
+      }
+
+      if (!issue && prevShots.length >= 2) {
+        const l1 = prevShots[prevShots.length - 1];
+        const l2 = prevShots[prevShots.length - 2];
+        if (l1.movement.includes('Static') && l2.movement.includes('Static') && currentMov.includes('Static')) {
+          issue = true;
+          message = "You have 3 consecutive Static shots. Unless stillness is intentional for tension, consider adding gentle camera movement to keep visual momentum:";
+          suggestions.push({ label: "Try Slow Push-In", action: () => selectMovement('Push-In (Slow)') });
+          suggestions.push({ label: "Try Tracking / Dolly", action: () => selectMovement('Tracking / Dolly') });
+        }
+      }
+
+      if (issue) {
+        alertBox.classList.remove('hidden');
+        alertText.textContent = message;
+        alternativesDiv.innerHTML = '';
+        suggestions.forEach(s => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'suggestion-btn';
+          btn.textContent = `💡 ${s.label}`;
+          btn.onclick = () => { s.action(); checkVarietyDirective(); };
+          alternativesDiv.appendChild(btn);
+        });
+      } else {
+        alertBox.classList.add('hidden');
+      }
+
+      updateVarietyMetrics();
+    }
+
+    function updateVarietyMetrics() {
+      const shots = state.shotList;
+      const types = new Set(shots.map(s => s.type).concat(state.currentShot.type));
+      const angles = new Set(shots.map(s => s.angle).concat(state.currentShot.angle));
+      const movs = new Set(shots.map(s => s.movement).concat(state.currentShot.movement));
+
+      document.getElementById('diagScaleBalance').textContent = `${types.size} distinct`;
+      document.getElementById('diagAngleBalance').textContent = `${angles.size} distinct`;
+      document.getElementById('diagMotionBalance').textContent = `${movs.size} distinct`;
+
+      let score = 70;
+      if (types.size >= 3) score += 15;
+      if (angles.size >= 2) score += 10;
+      if (movs.size >= 2) score += 5;
+
+      const healthEl = document.getElementById('varietyHealthScore');
+      healthEl.textContent = `${score}% Balanced`;
+      healthEl.style.color = score >= 85 ? 'var(--emerald-light)' : (score >= 70 ? 'var(--amber-light)' : 'var(--rose-light)');
+    }
+
+    function requestCoachFeedback() {
+      const just = document.getElementById('shotJustification').value.trim();
+      const { type, angle, movement, number, detailFocus } = state.currentShot;
+      if (!just) {
+        showToast("Write a brief justification first so Coach Leo can evaluate your intent!", "warning");
+        document.getElementById('shotJustification').focus();
+        return;
+      }
+      const detailNote = ((type === 'ECU' || type === 'Insert') && detailFocus.trim())
+        ? ` focusing tightly on <strong>${escapeHtml(detailFocus.trim())}</strong>`
+        : '';
+      document.getElementById('coachMessageContainer').innerHTML = `
+        <div style="font-size:13px;line-height:1.55;">
+          <strong style="color:#fff;">Coach Evaluation on Shot #${number}:</strong>
+          <p style="color:#cbd5e1;font-style:italic;margin-top:4px;">
+            "Solid justification. Pairing <strong>${escapeHtml(type)}</strong>${detailNote} at <strong>${escapeHtml(angle)}</strong> with <strong>${escapeHtml(movement)}</strong> directly serves <em>${escapeHtml(state.scene.emotion)}</em>. Keep screen direction consistent when transitioning to Shot #${number + 1}."
+          </p>
+        </div>`;
+    }
+
+    // =========================================================================
+    // RECORDING & CLICK-TO-EDIT SHOT LOGIC
+    // =========================================================================
+
+    function updateEditModeUI() {
+      const isEditing = (state.editingIndex !== null && state.editingIndex >= 0 && state.editingIndex < state.shotList.length);
+      const activeNum = isEditing ? (state.editingIndex + 1) : (state.shotList.length + 1);
+      state.currentShot.number = activeNum;
+
+      document.getElementById('shotConfigCard').classList.toggle('card-editing', isEditing);
+      document.getElementById('editModeBanner').classList.toggle('hidden', !isEditing);
+      document.getElementById('btnCancelEditFooter').classList.toggle('hidden', !isEditing);
+
+      document.getElementById('editBannerShotNum').textContent = activeNum;
+      document.getElementById('configModeVerb').textContent = isEditing ? 'Editing' : 'Configure';
+      document.getElementById('currentShotBadge').textContent = activeNum;
+      document.getElementById('coachingStepIndicator').textContent = isEditing ? `Editing Shot #${activeNum}` : `Shot #${activeNum}`;
+
+      const commitBtn = document.getElementById('btnCommitShot');
+      if (isEditing) {
+        commitBtn.className = 'btn btn-save-edit';
+        commitBtn.innerHTML = `💾 Save Changes to Shot #<span id="btnCommitShotNum">${activeNum}</span>`;
+      } else {
+        commitBtn.className = 'btn btn-primary';
+        commitBtn.innerHTML = `✓ Approve &amp; Record Shot #<span id="btnCommitShotNum">${activeNum}</span>`;
+      }
+    }
+
+    function editShotFromTimeline(index) {
+      if (index < 0 || index >= state.shotList.length) return;
+      const shot = state.shotList[index];
+      state.editingIndex = index;
+
+      // Switch to Coach tab if invoked from Final Shot List table
+      switchMainTab('coach');
+
+      // Restore viewfinder visual state saved with that shot (if any)
+      if (shot.actorGender) setActorGender(shot.actorGender);
+      if (shot.secondActorGender) setSecondActorGender(shot.secondActorGender);
+      if (shot.insertProp) setInsertProp(shot.insertProp);
+
+      // Restore all 4 pillars + detail + text fields
+      state.currentShot.detailFocus = shot.detailFocus || "";
+      document.getElementById('shotDetailFocus').value = state.currentShot.detailFocus;
+      document.getElementById('shotJustification').value = shot.justification || "";
+      document.getElementById('shotAction').value = shot.action || "";
+
+      selectShotType(shot.type || 'MS');
+      selectCameraAngle(shot.angle || 'Eye-Level');
+      selectMovement(shot.movement || 'Static');
+      selectPosition(shot.rawPosition || (shot.position && !shot.position.startsWith('Insert') ? shot.position : '45° Three-Quarter'));
+
+      updateEditModeUI();
+      renderSequenceTimeline();
+      updateCoachPrompt();
+      checkVarietyDirective();
+      render3DViewfinder();
+
+      showToast(`Loaded Shot #${shot.number} for editing.`, "success");
+      const cardEl = document.getElementById('shotConfigCard');
+      if (cardEl && cardEl.scrollIntoView) {
+        cardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function cancelEditMode(silent) {
+      state.editingIndex = null;
+      state.currentShot.number = state.shotList.length + 1;
+      state.currentShot.detailFocus = "";
+
+      document.getElementById('shotDetailFocus').value = "";
+      document.getElementById('shotJustification').value = "";
+      document.getElementById('shotAction').value = "";
+
+      updateEditModeUI();
+      updateCountersAndTimeline();
+      updateCoachPrompt();
+      checkVarietyDirective();
+      render3DViewfinder();
+      if (!silent) showToast(`Exited edit mode. Ready for Shot #${state.currentShot.number}.`, "success");
+    }
+
+    function commitShotToSequence() {
+      const just = document.getElementById('shotJustification').value.trim();
+      const action = document.getElementById('shotAction').value.trim() || "Characters play out the visual beat.";
+      const detailFocus = document.getElementById('shotDetailFocus').value.trim();
+      const type = state.currentShot.type;
+
+      if (!just) {
+        showToast("Director Check: Please explain why this setup serves the story before saving!", "warning");
+        document.getElementById('shotJustification').focus();
+        return;
+      }
+
+      if ((type === 'ECU' || type === 'Insert') && !detailFocus) {
+        showToast(`Please type what specific detail or object is framed in this ${type} shot!`, "warning");
+        document.getElementById('shotDetailFocus').focus();
+        return;
+      }
+
+      const isEditing = (state.editingIndex !== null && state.editingIndex >= 0 && state.editingIndex < state.shotList.length);
+      const shotNumber = isEditing ? (state.editingIndex + 1) : (state.shotList.length + 1);
+
+      const posDisplay = (type === 'Insert')
+        ? `Insert: ${detailFocus}`
+        : (type === 'ECU' && detailFocus ? `${state.currentShot.position} — Detail: ${detailFocus}` : state.currentShot.position);
+
+      const shotData = {
+        number: shotNumber,
+        type: type,
+        angle: state.currentShot.angle,
+        movement: state.currentShot.movement,
+        position: posDisplay,
+        rawPosition: state.currentShot.position,
+        detailFocus: (type === 'ECU' || type === 'Insert') ? detailFocus : "",
+        actorGender: state.viewfinder.actorGender,
+        secondActorGender: state.viewfinder.secondActorGender,
+        insertProp: state.viewfinder.insertProp,
+        justification: just,
+        action: action
+      };
+
+      if (isEditing) {
+        state.shotList[state.editingIndex] = shotData;
+        state.editingIndex = null;
+        state.currentShot.number = state.shotList.length + 1;
+        state.currentShot.detailFocus = "";
+        saveState();
+
+        document.getElementById('shotDetailFocus').value = "";
+        document.getElementById('shotJustification').value = "";
+        document.getElementById('shotAction').value = "";
+
+        updateEditModeUI();
+        updateCountersAndTimeline();
+        updateCoachPrompt();
+        checkVarietyDirective();
+        render3DViewfinder();
+        renderShotListTable();
+        showToast(`✓ Saved changes to Shot #${shotNumber}!`, "success");
+        return;
+      }
+
+      state.shotList.push(shotData);
+      state.currentShot.number = state.shotList.length + 1;
+      state.currentShot.detailFocus = "";
+      saveState();
+
+      document.getElementById('shotDetailFocus').value = "";
+      document.getElementById('shotJustification').value = "";
+      document.getElementById('shotAction').value = "";
+
+      // Smart progression suggestion
+      if (shotData.type === 'WS' || shotData.type === 'EWS') selectShotType('2-Shot');
+      else if (shotData.type === '2-Shot') selectShotType('OTS');
+      else if (shotData.type === 'OTS') selectShotType('MCU');
+      else if (shotData.type === 'MCU') selectShotType('CU');
+      else if (shotData.type === 'CU') selectShotType('Insert');
+      else selectShotType('MS');
+
+      updateEditModeUI();
+      updateCountersAndTimeline();
+      updateCoachPrompt();
+      checkVarietyDirective();
+
+      const target = state.scene.targetShots || 8;
+      showToast(`Shot #${shotNumber} recorded (${state.shotList.length} of ${target})`, "success");
+
+      if (state.shotList.length >= target) {
+        document.getElementById('coachMessageContainer').innerHTML = `
+          <div style="background:rgba(16,185,129,0.1);border:1px solid var(--emerald-border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:12.5px;font-weight:700;color:var(--emerald-light);">
+              🎉 Target Goal Reached! (${state.shotList.length} of ${target} shots completed)
+            </div>
+            <p style="font-size:12px;color:#e2e8f0;">
+              Your shot list is ready! View and export your final production document, or click any shot below to fine-tune it.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" onclick="finishSequenceEarly()" class="btn btn-primary">📄 View &amp; Export Final Shot List →</button>
+              <button type="button" onclick="openDocumentModal()" class="btn btn-secondary">📋 Instant Copy</button>
+            </div>
+          </div>`;
+      }
+    }
+
+    function deleteShot(index) {
+      if (index < 0 || index >= state.shotList.length) return;
+      state.shotList.splice(index, 1);
+      state.shotList.forEach((s, idx) => { s.number = idx + 1; });
+
+      if (state.editingIndex !== null) {
+        if (state.editingIndex === index) {
+          cancelEditMode(true);
+        } else if (state.editingIndex > index) {
+          state.editingIndex -= 1;
+        }
+      }
+
+      state.currentShot.number = (state.editingIndex !== null) ? (state.editingIndex + 1) : (state.shotList.length + 1);
+      saveState();
+      updateEditModeUI();
+      updateCountersAndTimeline();
+      updateCoachPrompt();
+      checkVarietyDirective();
+      renderShotListTable();
+      showToast("Shot removed and sequence renumbered.", "success");
+    }
+
+    function updateCountersAndTimeline() {
+      const nextNum = (state.editingIndex !== null) ? (state.editingIndex + 1) : (state.shotList.length + 1);
+      const target = state.scene.targetShots || 8;
+
+      document.getElementById('currentShotBadge').textContent = nextNum;
+      const commitSpan = document.getElementById('btnCommitShotNum');
+      if (commitSpan) commitSpan.textContent = nextNum;
+      document.getElementById('shotCounterNumber').textContent = state.shotList.length;
+      document.getElementById('navShotCountBadge').textContent = state.shotList.length;
+      document.getElementById('exportShotCountBadge').textContent = `${state.shotList.length} Shots`;
+
+      const pct = Math.min(100, Math.round((state.shotList.length / target) * 100));
+      document.getElementById('shotProgressFill').style.width = `${Math.max(6, pct)}%`;
+
+      syncSceneHeaders();
+      renderSequenceTimeline();
+    }
+
+    function updateCoachPrompt() {
+      if (state.editingIndex !== null) {
+        const num = state.editingIndex + 1;
+        document.getElementById('coachMessageContainer').innerHTML = `
+          <p id="coachMessageText" style="font-size:13.5px;color:#fef3c7;font-weight:500;">
+            ✎ <strong>Revising Shot #${num}:</strong> Adjust any camera element, detail focus, action beat, or justification below, then click <em>Save Changes to Shot #${num}</em>.
+          </p>`;
+        return;
+      }
+      const idx = (state.currentShot.number - 1) % coachQuestions.length;
+      document.getElementById('coachMessageContainer').innerHTML = `
+        <p id="coachMessageText" style="font-size:13.5px;color:#e2e8f0;font-weight:500;">
+          Shot #${state.currentShot.number}: ${coachQuestions[idx]}
+        </p>`;
+    }
+
+    function renderSequenceTimeline() {
+      const container = document.getElementById('shotTimelineContainer');
+      const shots = state.shotList;
+      const target = state.scene.targetShots || 8;
+
+      if (shots.length === 0) {
+        container.innerHTML = `<div style="font-size:12px;color:var(--text-dim);font-style:italic;padding:12px 0;">No shots recorded yet. Configure Shot #1 above and click "Approve &amp; Record Shot".</div>`;
+        document.getElementById('timelineCountText').textContent = '0 shots recorded';
+        return;
+      }
+
+      document.getElementById('timelineCountText').textContent = `${shots.length} of ${target} shots completed`;
+      container.innerHTML = shots.map((s, idx) => {
+        let pillClass = 'type-pill';
+        if (s.type === 'CU' || s.type === 'ECU') pillClass += ' type-pill-cu';
+        else if (s.type === 'WS' || s.type === 'EWS' || s.type === '2-Shot') pillClass += ' type-pill-ws';
+        else if (s.type === 'Insert') pillClass += ' type-pill-ins';
+
+        const isEditingThis = (state.editingIndex === idx);
+        const detailHtml = s.detailFocus
+          ? `<div class="shot-detail-tag" title="${escapeHtml(s.detailFocus)}">🔍 ${escapeHtml(s.detailFocus)}</div>`
+          : '';
+
+        return `
+          <div class="shot-chip ${isEditingThis ? 'shot-chip-editing' : ''}" onclick="editShotFromTimeline(${idx})" role="button" tabindex="0" title="Click to edit Shot #${s.number}">
+            <div class="shot-chip-top">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <strong style="color:#fff;">#${s.number}</strong>
+                <span class="${pillClass}">${escapeHtml(s.type)}</span>
+              </div>
+              <button type="button" class="shot-del-btn" title="Remove Shot #${s.number}" onclick="event.stopPropagation(); deleteShot(${idx});">✕</button>
+            </div>
+            <div style="font-size:11.5px;font-weight:600;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(s.angle)}</div>
+            <div class="mono" style="font-size:10px;color:var(--emerald-light);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(s.movement)}</div>
+            ${detailHtml}
+            <div style="font-size:10.5px;color:var(--text-muted);font-style:italic;margin-top:3px;padding-top:4px;border-top:1px solid var(--border);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
+              "${escapeHtml(s.action)}"
+            </div>
+            <div class="shot-edit-hint">
+              <span>${isEditingThis ? '✎ EDITING NOW' : '✎ Click to edit'}</span>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderShotListTable() {
+      const tbody = document.getElementById('shotListTableBody');
+      const noPrompt = document.getElementById('noShotsPrompt');
+      const shots = state.shotList;
+
+      syncSceneHeaders();
+      document.getElementById('exportShotCountBadge').textContent = `${shots.length} Shots`;
+
+      if (shots.length === 0) {
+        tbody.innerHTML = '';
+        noPrompt.classList.remove('hidden');
+        return;
+      }
+
+      noPrompt.classList.add('hidden');
+      tbody.innerHTML = shots.map((s, idx) => `
+        <tr>
+          <td class="mono" style="text-align:center;font-weight:700;color:var(--amber-light);">
+            <div>${s.number}</div>
+            <button type="button" onclick="editShotFromTimeline(${idx})" class="table-edit-btn no-print">✎ Edit</button>
+          </td>
+          <td>
+            <div style="font-weight:700;color:#fff;">${escapeHtml(s.type)}</div>
+            <div class="mono" style="font-size:11px;color:var(--text-muted);">${escapeHtml(s.angle)}</div>
+          </td>
+          <td><span class="mono" style="font-size:11px;color:var(--emerald-light);background:var(--bg-panel);padding:2px 7px;border-radius:6px;border:1px solid var(--border);display:inline-block;">${escapeHtml(s.movement)}</span></td>
+          <td style="font-size:11.5px;">
+            <div>${escapeHtml(s.rawPosition || s.position)}</div>
+            ${s.detailFocus ? `<div class="mono" style="margin-top:4px;font-size:10.5px;color:var(--cyan-light);">🔍 ${escapeHtml(s.detailFocus)}</div>` : ''}
+          </td>
+          <td>${escapeHtml(s.action)}</td>
+          <td style="font-style:italic;color:var(--text-muted);font-size:11.5px;">${escapeHtml(s.justification)}</td>
+          <td style="text-align:center;">
+            <div style="display:flex;justify-content:center;gap:5px;">
+              <span class="take-box" title="Take 1"></span>
+              <span class="take-box" title="Take 2"></span>
+              <span class="take-box" title="Take 3"></span>
+            </div>
+          </td>
+        </tr>`).join('');
+    }
+
+    // Export & Download Engine
+    function generateFormattedDocumentText() {
+      const s = state.scene;
+      const shots = state.shotList;
+      const dateStr = new Date().toISOString().split('T')[0];
+
+      let text = `================================================================================\n`;
+      text += `              OFFICIAL PRODUCTION CAMERA SHOT LIST (FrameCoach ${APP_VERSION})\n`;
+      text += `================================================================================\n\n`;
+      text += `SCENE SLUGLINE : ${s.title}\n`;
+      text += `PRODUCTION DATE: ${dateStr}\n`;
+      text += `SHOTS PLANNED  : ${shots.length} (Target: ${s.targetShots || 8})\n`;
+      text += `CORE EMOTION   : ${s.emotion}\n`;
+      text += `SCENE SUMMARY  : ${s.summary}\n`;
+      if (s.script) text += `\nSCRIPT EXCERPT / BEATS:\n${s.script}\n`;
+      text += `\n--------------------------------------------------------------------------------\n`;
+      text += `SHOT-BY-SHOT BREAKDOWN & DIRECTORIAL JUSTIFICATIONS\n`;
+      text += `--------------------------------------------------------------------------------\n\n`;
+
+      if (shots.length === 0) {
+        text += `(No shots recorded yet)\n`;
+      } else {
+        shots.forEach(shot => {
+          text += `[SHOT #${shot.number}]\n`;
+          text += `  • Shot Type     : ${shot.type}\n`;
+          if (shot.detailFocus) {
+            text += `  • Detail / Prop : ${shot.detailFocus}\n`;
+          }
+          text += `  • Camera Angle  : ${shot.angle}\n`;
+          text += `  • Movement      : ${shot.movement}\n`;
+          text += `  • Subject Block : ${shot.rawPosition || shot.position}\n`;
+          text += `  • Action / Beat : ${shot.action}\n`;
+          text += `  • Justification : ${shot.justification}\n`;
+          text += `  • Takes Check   : [ ] Take 1   [ ] Take 2   [ ] Take 3   (Circle Take: ____)\n\n`;
+        });
+      }
+
+      text += `--------------------------------------------------------------------------------\n`;
+      text += `DIRECTOR SIGN-OFF: ______________________   DoP SIGN-OFF: ______________________\n`;
+      text += `================================================================================\n`;
+      return text;
+    }
+
+    function generateCsvText() {
+      let csv = "Shot #,Shot Type,Detail / Insert Focus,Camera Angle,Camera Movement,Subject Positioning,Action Beat,Directorial Justification,Takes\n";
+      state.shotList.forEach(s => {
+        csv += `"${s.number}","${s.type}","${(s.detailFocus || '').replace(/"/g, '""')}","${s.angle}","${s.movement}","${(s.rawPosition || s.position || '').replace(/"/g, '""')}","${(s.action || '').replace(/"/g, '""')}","${(s.justification || '').replace(/"/g, '""')}","[ ] [ ] [ ]"\n`;
+      });
+      return csv;
+    }
+
+    function downloadFile(filename, content, mimeType) {
+      if (state.shotList.length === 0) {
+        showToast("Record at least one shot before saving!", "warning");
+        return;
+      }
+      try {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {}
+        }, 800);
+        showToast(`Download started for "${filename}"`, "success");
+      } catch (err) {
+        openDocumentModal();
+        showToast("Direct file download restricted in this preview — use Copy All Text below!", "warning");
+      }
+    }
+
+    function safeSlug() {
+      return (state.scene.title || "scene").toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').substring(0, 28) || "scene";
+    }
+
+    function downloadShotListText() { downloadFile(`shot_list_${safeSlug()}_${APP_VERSION}.txt`, generateFormattedDocumentText(), "text/plain;charset=utf-8"); }
+    function downloadShotListCsv()  { downloadFile(`shot_list_${safeSlug()}_${APP_VERSION}.csv`, generateCsvText(), "text/csv;charset=utf-8"); }
+    function downloadShotListJson() { downloadFile(`shot_list_backup_${safeSlug()}_${APP_VERSION}.json`, JSON.stringify(state, null, 2), "application/json;charset=utf-8"); }
+
+    function copyDocumentToClipboard() {
+      if (state.shotList.length === 0) {
+        showToast("Record at least one shot before copying!", "warning");
+        return;
+      }
+      const text = generateFormattedDocumentText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast("Full Shot List copied! Ready to paste into Google Docs or Word.", "success");
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        if (document.execCommand('copy')) showToast("Shot List copied to clipboard!", "success");
+        else openDocumentModal();
+      } catch (e) { openDocumentModal(); }
+      document.body.removeChild(ta);
+    }
+
+    function openDocumentModal() {
+      const modal = document.getElementById('documentModal');
+      const ta = document.getElementById('documentModalTextarea');
+      ta.value = generateFormattedDocumentText();
+      modal.classList.remove('hidden');
+      ta.focus();
+      ta.select();
+    }
+
+    function closeDocumentModal() { document.getElementById('documentModal').classList.add('hidden'); }
+
+    function copyDocumentFromModal() {
+      const ta = document.getElementById('documentModalTextarea');
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast("All text copied to clipboard!", "success");
+      } catch (e) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(ta.value).then(() => showToast("All text copied!", "success"));
+        }
+      }
+    }
+
+    function safePrint() {
+      try {
+        window.print();
+      } catch (e) {
+        openDocumentModal();
+        showToast("Preview sandbox blocked printing — copy the document below or open the standalone .html file in your browser!", "warning");
+      }
+    }
+
+    function syncAllUI() {
+      document.getElementById('sceneTitle').value = state.scene.title || "";
+      document.getElementById('targetShotCount').value = state.scene.targetShots || 8;
+      document.getElementById('sceneSummary').value = state.scene.summary || "";
+      document.getElementById('sceneScript').value = state.scene.script || "";
+      document.getElementById('coreEmotion').value = state.scene.emotion || "";
+      document.getElementById('shotDetailFocus').value = state.currentShot.detailFocus || "";
+
+      setActorGender(state.viewfinder.actorGender || 'male');
+      setSecondActorGender(state.viewfinder.secondActorGender || 'female');
+      setInsertProp(state.viewfinder.insertProp || 'lighter');
+
+      selectShotType(state.currentShot.type || 'MS');
+      selectCameraAngle(state.currentShot.angle || 'Eye-Level');
+      selectMovement(state.currentShot.movement || 'Static');
+      selectPosition(state.currentShot.position || '45° Three-Quarter');
+
+      updateEditModeUI();
+      updateCountersAndTimeline();
+      updateCoachPrompt();
+      checkVarietyDirective();
+      renderShotListTable();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSavedState();
+      syncAllUI();
+    });
+  </script>
+</body>
+</html>

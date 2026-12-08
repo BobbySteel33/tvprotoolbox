@@ -1,26 +1,26 @@
-# ScriptCoach
+# TV Pro Toolbox
 
-Automated browser-based screenwriting studio built for film students and classrooms.
+Browser-based TV and Film Production classroom suite hosted on GitHub Pages.
 
-**Live App:** https://bobbysteel33.github.io/script-coach/
+**Live Hub:** https://bobbysteel33.github.io/tvprotoolbox/
 
-## Features
+## Included Tools
 
-- **Smart Hollywood Auto-Formatting**: Scene Headings (`INT.`/`EXT.`), Action, Character, Parenthetical, Dialogue, Transition, Shot, and Centered blocks.
-- **Automatic Return Flow**: Pressing **Return/Enter** flows automatically through **Action -> Character (ALL CAPS) -> Parenthetical -> Dialogue -> Action** (repeating). Press Return on an empty line to skip any step cleanly.
-- **Instant Shortcuts**: Use the numbered buttons (`1`–`8`) at the bottom, or press **`Ctrl + 1–8`** / **`Option + 1–8`** (Mac) or **`Tab`** to switch elements anytime.
-- **Classroom Navigator**: Live Scene outline (with eighths & reordering), Cast index with table-read highlighting, Locations list, runtime/page stats, and inline Teacher/Peer Notes.
-- **Templates & Turn-In Export**: Built-in starter templates (Blank Screenplay, Two-Character Dialogue Scene, 3-Act Short Film Outline, 30-Second Commercial/PSA), print-ready **PDF** export, plus **Fountain (`.fountain`)**, **Final Draft (`.fdx`)**, and **JSON** import/export.
-- **Zero Login, Offline-Ready**: Auto-saves directly in the student's browser.
+1. **ScriptCoach** (`https://bobbysteel33.github.io/tvprotoolbox/script-coach/`)
+   Automated screenwriting studio with Hollywood auto-formatting, Return auto-cycling (`Action -> Character -> Parenthetical -> Dialogue -> Action`), classroom templates, scene/cast breakdowns, and PDF/Fountain/FDX export.
+2. **Dialogue Frame Coach 3D** (`https://bobbysteel33.github.io/tvprotoolbox/dialogue-coach-3d/`)
+   Interactive 3D camera blocking and storyboard studio for dialogue scenes and 180-degree rule practice.
+3. **FrameCoach v3** (`https://bobbysteel33.github.io/tvprotoolbox/frame-coach-v3/`)
+   Interactive TV production coach and 3D shot list studio for visual storytelling students.
 
-## Development
+## Development (ScriptCoach)
 
 ```bash
 npm install
 npm run dev
 ```
 
-### Build & Update GitHub Pages
+### Rebuild ScriptCoach for GitHub Pages
 
 ```bash
 npm run build:pages
