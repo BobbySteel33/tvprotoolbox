@@ -102,6 +102,9 @@ function ScriptBlockRow({
 
   const meta = BLOCK_META[block.type]
 
+  const isFadeIn =
+    block.type === 'transition' && /^FADE\s+IN\b/i.test(block.text.trim())
+
   return (
     <div
       data-block-id={block.id}
@@ -109,7 +112,7 @@ function ScriptBlockRow({
         isCharacterHighlighted ? 'is-char-highlight' : ''
       } ${isSearchMatch ? 'is-search-match' : ''} ${
         block.type === 'scene' && boldSceneHeadings ? 'is-bold-scene' : ''
-      }`}
+      } ${isFadeIn ? 'is-fade-in' : ''}`}
     >
       {block.type === 'scene' && showSceneNumbers && sceneNumber !== undefined && (
         <span className="gutter-scene-num gutter-scene-left" aria-hidden="true">

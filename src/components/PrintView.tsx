@@ -34,12 +34,15 @@ export function PrintView({ doc, analysis }: PrintViewProps) {
             doc.settings.autoContd &&
             analysis.contdBlockIds.has(block.id)
 
+          const isFadeIn =
+            block.type === 'transition' && /^FADE\s+IN\b/i.test(block.text.trim())
+
           return (
             <div
               key={block.id}
               className={`print-block print-block-${block.type} ${
                 block.type === 'scene' && doc.settings.boldSceneHeadings ? 'is-bold' : ''
-              }`}
+              } ${isFadeIn ? 'is-fade-in' : ''}`}
             >
               {block.type === 'scene' && doc.settings.showSceneNumbers && sceneNum && (
                 <span className="print-scene-num print-scene-num-left">{sceneNum}</span>

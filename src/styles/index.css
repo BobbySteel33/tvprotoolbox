@@ -940,7 +940,7 @@ textarea {
   color: var(--ink-paper);
   border-radius: 3px;
   box-shadow: var(--shadow-paper);
-  padding: 46px 76px 72px 112px;
+  padding: 46px 92px 72px 104px;
   font-family: var(--font-script);
   font-size: 16px;
   line-height: 1.38;
@@ -1116,8 +1116,8 @@ textarea {
 .script-block-character {
   margin-top: 16px;
   margin-bottom: 0;
-  padding-left: 36%;
-  padding-right: 10%;
+  padding-left: 44%;
+  padding-right: 8%;
 }
 
 .script-block-character .block-textarea {
@@ -1148,15 +1148,15 @@ textarea {
 .script-block-parenthetical {
   margin-top: 0;
   margin-bottom: 0;
-  padding-left: 27%;
-  padding-right: 26%;
+  padding-left: 34%;
+  padding-right: 22%;
 }
 
 .script-block-dialogue {
   margin-top: 0;
   margin-bottom: 4px;
-  padding-left: 19%;
-  padding-right: 18%;
+  padding-left: 24%;
+  padding-right: 20%;
 }
 
 .script-block-transition {
@@ -1167,6 +1167,10 @@ textarea {
 .script-block-transition .block-textarea {
   text-align: right;
   text-transform: uppercase;
+}
+
+.script-block-transition.is-fade-in .block-textarea {
+  text-align: left;
 }
 
 .script-block-shot {
@@ -1952,9 +1956,11 @@ textarea {
 
   html,
   body,
-  #root {
+  #root,
+  .studio-shell {
     background: #ffffff !important;
     height: auto !important;
+    min-height: 0 !important;
     overflow: visible !important;
   }
 
@@ -2046,28 +2052,32 @@ textarea {
 
   .print-block-character {
     margin-top: 11pt;
-    margin-left: 2.2in;
+    margin-left: 2.55in;
     text-transform: uppercase;
     page-break-after: avoid;
     break-after: avoid;
   }
 
   .print-block-parenthetical {
-    margin-left: 1.6in;
-    margin-right: 1.4in;
+    margin-left: 1.95in;
+    margin-right: 1.45in;
     page-break-after: avoid;
     break-after: avoid;
   }
 
   .print-block-dialogue {
-    margin-left: 1in;
-    margin-right: 1.5in;
+    margin-left: 1.3in;
+    margin-right: 1.2in;
   }
 
   .print-block-transition {
     margin-top: 11pt;
     text-align: right;
     text-transform: uppercase;
+  }
+
+  .print-block-transition.is-fade-in {
+    text-align: left;
   }
 
   .print-block-shot {

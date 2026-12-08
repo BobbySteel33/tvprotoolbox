@@ -415,18 +415,20 @@ export function exportToPlainText(doc: ScreenplayDocument, contdIds: Set<string>
         break
       case 'character': {
         const suffix = doc.settings.autoContd && contdIds.has(block.id) ? " (CONT'D)" : ''
-        lines.push(`${pad(20)}${text.toUpperCase()}${suffix}`)
+        lines.push(`${pad(24)}${text.toUpperCase()}${suffix}`)
         break
       }
       case 'parenthetical':
-        lines.push(`${pad(15)}${text}`)
+        lines.push(`${pad(18)}${text}`)
         break
       case 'dialogue':
-        lines.push(`${pad(10)}${text}`)
+        lines.push(`${pad(13)}${text}`)
         lines.push('')
         break
       case 'transition':
-        lines.push(`${pad(42)}${text.toUpperCase()}`)
+        lines.push(
+          /^FADE\s+IN\b/i.test(text) ? text.toUpperCase() : `${pad(42)}${text.toUpperCase()}`,
+        )
         lines.push('')
         break
       case 'shot':
