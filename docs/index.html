@@ -6,7 +6,7 @@
     <title>TV Pro Toolbox - Production Studio Suite</title>
     <meta
       name="description"
-      content="Classroom TV and Film Production tools: ScriptCoach, Dialogue Frame Coach 3D, and FrameCoach v3."
+      content="Classroom TV and Film Production tools: ScriptCoach, Dialogue Frame Coach 3D, FrameCoach v3, and GWTV Title Studio."
     />
     <link
       rel="icon"
@@ -128,7 +128,7 @@
 
       .tools-grid {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 20px;
       }
 
@@ -303,7 +303,7 @@
         <section class="intro">
           <h1>Choose a studio tool</h1>
           <p>
-            Write formatted screenplays, block two-character scenes in 3D, and plan visual shot lists directly in your browser.
+            Write formatted screenplays, block two-character scenes in 3D, plan visual shot lists, and generate broadcast title graphics directly in your browser.
           </p>
         </section>
 
@@ -389,13 +389,40 @@
               </span>
             </div>
           </a>
+
+          <a id="launch-gwtv-titles" class="tool-card" href="./gwtv-title-studio/">
+            <div class="tool-visual" aria-hidden="true">
+              <svg viewBox="0 0 240 130" fill="none">
+                <rect x="82" y="8" width="76" height="114" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5" />
+                <circle cx="120" cy="42" r="14" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+                <path d="M96 86 C96 66 144 66 144 86" fill="#1e293b" />
+                <rect x="34" y="68" width="172" height="44" rx="22" fill="#27a7e1" stroke="#000000" stroke-width="3" />
+                <circle cx="58" cy="90" r="14" fill="#0f172a" stroke="#1e40af" stroke-width="2" />
+                <circle cx="58" cy="90" r="5" fill="#27a7e1" />
+                <rect x="84" y="79" width="96" height="5" rx="2.5" fill="#ffffff" />
+                <rect x="92" y="89" width="80" height="4.5" rx="2.2" fill="#ffffff" opacity="0.92" />
+                <rect x="98" y="98" width="68" height="4.5" rx="2.2" fill="#ffffff" opacity="0.85" />
+              </svg>
+            </div>
+            <div class="tool-body">
+              <span class="tool-role">Broadcast Graphics (Password Protected)</span>
+              <h2>GWTV Title Studio</h2>
+              <p class="tool-desc">
+                Convert daily announcement docs into matching 1080x1920 transparent PNG lower-third title graphics for Minute at the Grove.
+              </p>
+              <span class="tool-action">
+                <span>Open GWTV Title Studio</span>
+                <span class="tool-arrow" aria-hidden="true">→</span>
+              </span>
+            </div>
+          </a>
         </section>
       </main>
 
       <footer class="site-footer">
         <div class="footer-inner">
           <span>TV Pro Toolbox</span>
-          <span>Runs directly in Chrome, Safari, and Chromebooks with no student login required.</span>
+          <span>Runs directly in Chrome, Safari, and Chromebooks.</span>
         </div>
       </footer>
     </div>
