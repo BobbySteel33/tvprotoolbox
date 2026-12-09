@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dialogue Frame Coach 3D | 3D Camera Blocking &amp; Storyboard Studio</title>
+  <title>Dialogue Frame Coach 3D Guided | Interactive 3D Camera Studio &amp; Tour</title>
   <style>
     /* 100% Self-Contained CSS (Zero external CDN dependencies for offline/school computers) */
     *, *::before, *::after { box-sizing: border-box; }
@@ -188,6 +188,7 @@
       .sm\:gap-2 { gap: 0.5rem; }
       .sm\:max-w-none { max-width: none; }
       .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .sm\:grid-cols-\[190px_minmax\(0\,1fr\)\] { grid-template-columns: 190px minmax(0, 1fr); }
       .sm\:grid-cols-\[190px_minmax\(0\,1fr\)_165px\] { grid-template-columns: 190px minmax(0, 1fr) 165px; }
@@ -413,6 +414,98 @@
     }
     @keyframes panelEnter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
+    /* Interactive Guided Tour Spotlight & Coach Popover */
+    #tourOverlayRoot {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      pointer-events: none;
+    }
+    .tour-click-shield {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: transparent;
+      pointer-events: auto;
+    }
+    .tour-spotlight {
+      position: fixed;
+      z-index: 61;
+      border-radius: 8px;
+      border: 2px solid var(--primary);
+      box-shadow: 0 0 0 9999px rgba(6, 8, 12, 0.62);
+      pointer-events: none;
+      transition: top 260ms cubic-bezier(0.22, 1, 0.36, 1), left 260ms cubic-bezier(0.22, 1, 0.36, 1), width 260ms cubic-bezier(0.22, 1, 0.36, 1), height 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tour-card {
+      position: fixed;
+      z-index: 70;
+      width: min(354px, calc(100vw - 24px));
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.52);
+      pointer-events: auto;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      transition: top 260ms cubic-bezier(0.22, 1, 0.36, 1), left 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tour-progress-track {
+      width: 100%;
+      height: 3px;
+      border-radius: 9999px;
+      background-color: var(--background);
+      overflow: hidden;
+    }
+    .tour-progress-fill {
+      height: 100%;
+      background-color: var(--primary);
+      border-radius: 9999px;
+      transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tour-ring-active {
+      outline: 2px solid var(--primary);
+      outline-offset: 4px;
+      border-radius: 6px;
+      background-color: var(--accent);
+    }
+    .tour-elevate-card {
+      position: relative;
+      z-index: 64 !important;
+      background-color: var(--card);
+      box-shadow: 0 0 0 2px var(--primary), 0 12px 32px rgba(0, 0, 0, 0.42);
+      border-radius: 8px;
+    }
+    .tour-demo-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .tour-demo-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background-color: var(--primary);
+      animation: tourBlink 1.1s ease-in-out infinite;
+    }
+    @keyframes tourBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+    @media (max-width: 1023px) {
+      .tour-card {
+        left: 12px !important;
+        right: 12px !important;
+        top: auto !important;
+        bottom: 12px !important;
+        width: auto !important;
+        max-height: 44vh;
+        overflow-y: auto;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
@@ -420,7 +513,7 @@
     #printSheetRoot { display: none; }
     @media print {
       body { background: #ffffff !important; color: #11151c !important; }
-      #appShell, #castModal, #customSceneModal, #exportModal { display: none !important; }
+      #appShell, #castModal, #customSceneModal, #exportModal, #tourOverlayRoot { display: none !important; }
       #printSheetRoot { display: block !important; padding: 12px; }
       .print-card { break-inside: avoid; page-break-inside: avoid; }
     }
@@ -528,6 +621,7 @@
           </label>
 
           <button id="openCustomSceneBtn" type="button" class="quiet-action">New scene</button>
+          <button id="startTourBtn" type="button" class="quiet-action text-[var(--primary)]">Guided tour</button>
           <button id="themeToggleBtn" type="button" class="quiet-action hidden">Light table</button>
           <button id="openExportBtn" type="button" class="primary-cta">Export storyboard</button>
         </nav>
@@ -540,6 +634,7 @@
       <!-- LEFT PRIMARY STAGE: 3D VIEWFINDER + 3D CAMERA RIG + DIALOGUE + SHOT LIBRARY -->
       <div class="min-w-0 lg:border-r lg:border-[var(--border)] flex flex-col">
 
+        <div id="viewfinderStage" class="min-w-0 flex flex-col">
         <!-- Monitor Context Bar -->
         <div class="px-4 sm:px-6 py-2 hairline-b flex flex-wrap items-center justify-between gap-2.5">
           <div class="flex items-baseline gap-2.5 min-w-0">
@@ -596,7 +691,7 @@
 
           <!-- Row 2: Quick 3D Perspective & Angle Presets -->
           <div class="flex flex-wrap items-center justify-between gap-2 type-sm">
-            <div class="flex flex-wrap items-center gap-1.5">
+            <div id="orbitSnapsWrap" class="flex flex-wrap items-center gap-1.5">
               <span class="text-[var(--muted-foreground)]">Orbit:</span>
               <div class="seg-group" role="group" aria-label="Horizontal perspective presets">
                 <button type="button" data-orbit="-76" class="seg-item orbit-snap">-76° OTS</button>
@@ -610,7 +705,7 @@
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-1.5">
+            <div id="elevSnapsWrap" class="flex flex-wrap items-center gap-1.5">
               <span class="text-[var(--muted-foreground)]">Angle:</span>
               <div class="seg-group" role="group" aria-label="Vertical angle presets">
                 <button type="button" data-elev="-24" class="seg-item elev-snap">Low (-24°)</button>
@@ -620,25 +715,25 @@
             </div>
           </div>
 
-          <!-- Row 3: Continuous 3D Camera Sliders -->
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3.5 pt-0.5">
-            <label class="flex flex-col gap-1.5 type-sm">
+          <!-- Row 3: 3D Camera Position + Lens & 2D Tripod Pan/Tilt Sliders -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-0.5">
+            <label id="orbitSliderWrap" class="flex flex-col gap-1.5 type-sm">
               <span class="flex justify-between">
-                <span class="text-[var(--muted-foreground)]">Horizontal orbit</span>
+                <span class="text-[var(--muted-foreground)]">Horizontal orbit (3D)</span>
                 <span id="orbitReadout" class="tabular font-semibold">0°</span>
               </span>
               <input id="orbitSlider" type="range" min="-180" max="180" step="1" value="0" />
             </label>
 
-            <label class="flex flex-col gap-1.5 type-sm">
+            <label id="elevSliderWrap" class="flex flex-col gap-1.5 type-sm">
               <span class="flex justify-between">
-                <span class="text-[var(--muted-foreground)]">Vertical angle</span>
+                <span class="text-[var(--muted-foreground)]">Vertical angle (3D)</span>
                 <span id="elevReadout" class="tabular font-semibold">0° (Eye)</span>
               </span>
               <input id="elevSlider" type="range" min="-32" max="46" step="1" value="0" />
             </label>
 
-            <label class="flex flex-col gap-1.5 type-sm">
+            <label id="distSliderWrap" class="flex flex-col gap-1.5 type-sm">
               <span class="flex justify-between">
                 <span class="text-[var(--muted-foreground)]">Dolly distance</span>
                 <span id="distReadout" class="tabular font-semibold">2.9m</span>
@@ -646,16 +741,34 @@
               <input id="distSlider" type="range" min="0.75" max="4.2" step="0.05" value="2.9" />
             </label>
 
-            <label class="flex flex-col gap-1.5 type-sm">
+            <label id="lensSliderWrap" class="flex flex-col gap-1.5 type-sm">
               <span class="flex justify-between">
-                <span class="text-[var(--muted-foreground)]">Focal length</span>
+                <span class="text-[var(--muted-foreground)]">Focal length (perspective)</span>
                 <span id="lensReadout" class="tabular font-semibold">35mm</span>
               </span>
               <input id="lensSlider" type="range" min="24" max="135" step="1" value="35" />
             </label>
+
+            <label id="panSliderWrap" class="flex flex-col gap-1.5 type-sm">
+              <span class="flex justify-between">
+                <span class="text-[var(--muted-foreground)]">Pan (L / R framing)</span>
+                <span id="panReadout" class="tabular font-semibold">Center</span>
+              </span>
+              <input id="panSlider" type="range" min="-100" max="100" step="1" value="0" />
+            </label>
+
+            <label id="tiltSliderWrap" class="flex flex-col gap-1.5 type-sm">
+              <span class="flex justify-between">
+                <span class="text-[var(--muted-foreground)]">Tilt (headroom)</span>
+                <span id="tiltReadout" class="tabular font-semibold">Level</span>
+              </span>
+              <input id="tiltSlider" type="range" min="-100" max="100" step="1" value="0" />
+            </label>
           </div>
         </section>
+        </div>
 
+        <div id="dialogueAndLibrary" class="min-w-0 flex flex-col">
         <!-- DIALOGUE LINE, AUDIO CUT & DIRECTION SECTION -->
         <section class="px-4 sm:px-6 py-3 hairline-b space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -723,11 +836,12 @@
             <!-- Populated by JS -->
           </div>
         </section>
+        </div>
 
       </div>
 
       <!-- RIGHT COACHING RAIL: CAST + OVERHEAD & ELEVATION 3D MAP + FRAME COACH -->
-      <aside class="min-w-0 flex flex-col divide-y divide-[var(--border)] bg-[var(--card)]">
+      <aside id="rightCoachingRail" class="min-w-0 flex flex-col divide-y divide-[var(--border)] bg-[var(--card)]">
 
         <!-- CAST ON SET -->
         <section class="px-5 py-3 space-y-2">
@@ -759,7 +873,7 @@
         </section>
 
         <!-- 3D CAMERA BLOCKING: TOP-DOWN 180° MAP + SIDE ELEVATION GAUGE -->
-        <section class="px-5 py-3 space-y-2.5">
+        <section id="cameraPlacementCard" class="px-5 py-3 space-y-2.5">
           <div class="flex items-baseline justify-between gap-2">
             <h2 class="type-heading m-0">3D camera placement</h2>
             <span id="axisStatusText" class="type-sm font-semibold tabular">Safe hemisphere</span>
@@ -812,7 +926,7 @@
     </main>
 
     <!-- FULL-WIDTH BOTTOM STORYBOARD REEL -->
-    <section class="surface-floor">
+    <section id="storyboardFloor" class="surface-floor">
       <div class="max-w-[1520px] mx-auto px-4 sm:px-6 py-3.5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2.5">
           <div class="flex flex-wrap items-baseline gap-3 min-w-0">
@@ -1020,6 +1134,40 @@
       </div>
 
       <div id="castGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE GUIDED TOUR OVERLAY (Live 3D Camera Walkthrough) -->
+  <div id="tourOverlayRoot" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+    <div id="tourClickShield" class="tour-click-shield"></div>
+    <div id="tourSpotlight" class="tour-spotlight"></div>
+    <div id="tourCard" class="tour-card">
+      <div class="flex items-center justify-between gap-2">
+        <span id="tourStepLabel" class="type-sm font-semibold tabular text-[var(--muted-foreground)]">Step 1 of 8</span>
+        <div class="flex items-center gap-2">
+          <span id="tourDemoBadge" class="tour-demo-tag hidden"><span class="tour-demo-dot"></span>Live 3D demo</span>
+          <button id="tourSkipBtn" type="button" class="quiet-action">Skip tour</button>
+        </div>
+      </div>
+
+      <div class="tour-progress-track">
+        <div id="tourProgressFill" class="tour-progress-fill" style="width: 12.5%;"></div>
+      </div>
+
+      <div class="space-y-1.5">
+        <h2 id="tourTitle" class="type-heading m-0">Welcome to the 3D Stage</h2>
+        <p id="tourBody" class="type-body text-[var(--muted-foreground)] m-0"></p>
+      </div>
+
+      <p id="tourTip" class="type-sm text-[var(--foreground)] m-0 py-2 px-2.5 rounded-md bg-[var(--background)] border border-[var(--border)]"></p>
+
+      <div class="flex items-center justify-between gap-2 pt-1 hairline-t">
+        <div class="flex items-center gap-1">
+          <button id="tourBackBtn" type="button" class="quiet-action">Back</button>
+          <button id="tourReplayBtn" type="button" class="quiet-action text-[var(--primary)] hidden">Replay demo</button>
+        </div>
+        <button id="tourNextBtn" type="button" class="primary-cta">Next step</button>
+      </div>
     </div>
   </div>
 
@@ -1363,10 +1511,12 @@
       activeCategory: 'twoshot',
       shotId: 'ws_master',
       aim: 'both',      // 'both' | 'A' | 'B' | prop/cutaway aim id
-      orbit: 0,         // degrees: -180 to +180 (0 = side profile, +30/+45/+65 favors A, >90 or <-90 crosses 180°!)
+      orbit: 0,         // degrees: -180 to +180 (0 = side profile, +30/+45/+76 favors A, >90 or <-90 crosses 180°!)
       elev: 4,          // degrees: -32 (Low Angle) to +46 (High Angle)
-      dist: 3.15,       // meters from aim target
-      lens: 32,         // mm (24 to 135)
+      dist: 3.15,       // meters from aim target (controls shot size)
+      lens: 32,         // mm (24 to 135, auto-dollies to show true perspective compression!)
+      pan: 0,           // -100 to +100 (2D-style horizontal tripod pan / lookroom)
+      tilt: 0,          // -100 to +100 (2D-style vertical tripod tilt / headroom)
       aspect: '16:9',
       guides: { thirds: true, eyeline: false, horizon: false, subtitles: true },
       speaker: 'A',
@@ -1416,7 +1566,8 @@
     function snapshotCurrent(isDraft = false) {
       return {
         shotId: state.shotId, aim: state.aim, orbit: state.orbit, elev: state.elev,
-        dist: state.dist, lens: state.lens, speaker: state.speaker, emotion: state.emotion,
+        dist: state.dist, lens: state.lens, pan: state.pan, tilt: state.tilt,
+        speaker: state.speaker, emotion: state.emotion,
         audioCut: state.audioCut, cameraMove: state.cameraMove, directorNote: state.directorNote,
         dialogueText: state.dialogueText, isDraft
       };
@@ -1441,19 +1592,19 @@
       };
       const l0 = getL(0), l1 = getL(1), l2 = getL(2), l3 = getL(3), l4 = getL(4), l6 = getL(6);
       return [
-        { shotId: 'ws_master', aim: 'both', orbit: 0, elev: 4, dist: 3.15, lens: 32, speaker: l0.speaker, emotion: l0.emotion, audioCut: 'straight', cameraMove: 'Static / Locked', directorNote: 'Establish full 3D room and 180-degree axis', dialogueText: l0.text, isDraft: false },
-        { shotId: 'angle_30_2s', aim: 'both', orbit: -32, elev: 2, dist: 2.35, lens: 45, speaker: l1.speaker, emotion: l1.emotion, audioCut: 'straight', cameraMove: 'Slow Push-In', directorNote: '30-degree diagonal favoring right speaker', dialogueText: l1.text, isDraft: false },
-        { shotId: 'ots_low', aim: 'A', orbit: 74, elev: -11, dist: 2.08, lens: 48, speaker: l2.speaker, emotion: l2.emotion, audioCut: 'jcut', cameraMove: 'Static / Locked', directorNote: 'Low-angle OTS elevating shock and tension', dialogueText: l2.text, isDraft: false },
-        { shotId: 'ins_note', aim: 'prop_note', orbit: 12, elev: 42, dist: 0.72, lens: 65, speaker: l3.speaker, emotion: l3.emotion, audioCut: 'lcut', cameraMove: 'Static / Locked', directorNote: 'High-angle 3D tabletop insert on envelope', dialogueText: l3.text, isDraft: false },
-        { shotId: 'high_single', aim: 'A', orbit: 42, elev: 24, dist: 1.35, lens: 65, speaker: l4.speaker, emotion: l4.emotion, audioCut: 'lcut', cameraMove: 'Handheld Subtle', directorNote: 'High-angle listening reaction during off-screen line', dialogueText: l4.text, isDraft: false },
-        { shotId: 'cut_window', aim: 'cut_window', orbit: 8, elev: 4, dist: 1.9, lens: 55, speaker: l6.speaker, emotion: l6.emotion, audioCut: 'straight', cameraMove: 'Static / Locked', directorNote: 'Twilight window cutaway to close the beat', dialogueText: l6.text, isDraft: false }
+        { shotId: 'ws_master', aim: 'both', orbit: 0, elev: 4, dist: 3.15, lens: 32, pan: 0, tilt: 0, speaker: l0.speaker, emotion: l0.emotion, audioCut: 'straight', cameraMove: 'Static / Locked', directorNote: 'Establish full 3D room and 180-degree axis', dialogueText: l0.text, isDraft: false },
+        { shotId: 'angle_30_2s', aim: 'both', orbit: -32, elev: 2, dist: 2.35, lens: 45, pan: 0, tilt: 0, speaker: l1.speaker, emotion: l1.emotion, audioCut: 'straight', cameraMove: 'Slow Push-In', directorNote: '30-degree diagonal favoring right speaker', dialogueText: l1.text, isDraft: false },
+        { shotId: 'ots_low', aim: 'A', orbit: 74, elev: -11, dist: 2.08, lens: 48, pan: 0, tilt: 0, speaker: l2.speaker, emotion: l2.emotion, audioCut: 'jcut', cameraMove: 'Static / Locked', directorNote: 'Low-angle OTS elevating shock and tension', dialogueText: l2.text, isDraft: false },
+        { shotId: 'ins_note', aim: 'prop_note', orbit: 12, elev: 42, dist: 0.72, lens: 65, pan: 0, tilt: 0, speaker: l3.speaker, emotion: l3.emotion, audioCut: 'lcut', cameraMove: 'Static / Locked', directorNote: 'High-angle 3D tabletop insert on envelope', dialogueText: l3.text, isDraft: false },
+        { shotId: 'high_single', aim: 'A', orbit: 42, elev: 24, dist: 1.35, lens: 65, pan: 0, tilt: 0, speaker: l4.speaker, emotion: l4.emotion, audioCut: 'lcut', cameraMove: 'Handheld Subtle', directorNote: 'High-angle listening reaction during off-screen line', dialogueText: l4.text, isDraft: false },
+        { shotId: 'cut_window', aim: 'cut_window', orbit: 8, elev: 4, dist: 1.9, lens: 55, pan: 0, tilt: 0, speaker: l6.speaker, emotion: l6.emotion, audioCut: 'straight', cameraMove: 'Static / Locked', directorNote: 'Twilight window cutaway to close the beat', dialogueText: l6.text, isDraft: false }
       ];
     }
 
     function makeBlankSlot(index) {
       const s = index === 0 ? getShot('ws_master') : getShot('angle_30_2s');
       return {
-        shotId: s.id, aim: s.aim, orbit: s.orbit, elev: s.elev, dist: s.dist, lens: s.lens,
+        shotId: s.id, aim: s.aim, orbit: s.orbit, elev: s.elev, dist: s.dist, lens: s.lens, pan: 0, tilt: 0,
         speaker: index % 2 === 0 ? 'A' : 'B', emotion: 'neutral', audioCut: 'straight',
         cameraMove: 'Static / Locked', directorNote: '', dialogueText: '', isDraft: true
       };
@@ -1524,29 +1675,63 @@
 
     function computeCamera3D(cfg) {
       const target = getAimWorldPos(cfg.aim);
+      const shot = getShot(cfg.shotId);
       const az = (cfg.orbit || 0) * Math.PI / 180;
       const el = (cfg.elev || 0) * Math.PI / 180;
-      const dist = cfg.dist || 2.5;
+      const baseDist = cfg.dist || 2.5;
+      const lens = cfg.lens || 40;
+
+      // True cinema focal-length physics (Dolly-Zoom perspective compensation):
+      // Changing Focal Length preserves the primary subject's framing size while moving
+      // the camera closer (24mm wide perspective expansion) or stepping back (135mm telephoto compression)!
+      // Dolly Distance independently scales shot size (Wide <-> Close-Up).
+      const refLens = (shot && shot.lens) ? shot.lens : 45;
+      const effectiveDist = Math.max(0.55, baseDist * (lens / refLens));
 
       // Orbit: az=0 places camera at +Z (perpendicular profile view).
       // Positive az swings camera toward +X (behind B, looking toward A in 3/4 or OTS!).
       // Negative az swings camera toward -X (behind A, looking toward B!).
-      const horizDist = dist * Math.cos(el);
+      const horizDist = effectiveDist * Math.cos(el);
       let camX = target[0] + horizDist * Math.sin(az);
       let camZ = target[2] + horizDist * Math.cos(az);
-      let camY = target[1] + dist * Math.sin(el);
+      let camY = target[1] + effectiveDist * Math.sin(el);
 
-      // Keep camera physically inside room bounds (above floor, below ceiling)
-      camY = Math.max(0.28, Math.min(2.68, camY));
+      // Keep camera above floor; studio ceiling auto-culls on high telephoto crane shots
+      camY = Math.max(0.22, camY);
 
       const pos = [camX, camY, camZ];
-      const forward = vNorm(vSub(target, pos));
-      const worldUp = Math.abs(forward[1]) > 0.98 ? [0, 0, -1] : [0, 1, 0];
+      const baseForward = vNorm(vSub(target, pos));
+      const worldUp = Math.abs(baseForward[1]) > 0.98 ? [0, 0, -1] : [0, 1, 0];
+      const baseRight = vNorm(vCross(baseForward, worldUp));
+      const baseUp = vNorm(vCross(baseRight, baseForward));
+
+      // 2D-style Tripod Head Pan (L/R lookroom) & Tilt (vertical headroom)
+      // Scaled by current FOV so +-100 always gives consistent framing sweep on any lens!
+      const panVal = cfg.pan || 0;
+      const tiltVal = cfg.tilt || 0;
+      const panRad = (panVal / 100) * Math.atan(18 / lens) * 0.85;
+      const tiltRad = (tiltVal / 100) * Math.atan(10.125 / lens) * 0.90;
+
+      // Apply tripod yaw (pan) around baseUp, then pitch (tilt) around panned right
+      const cosP = Math.cos(panRad), sinP = Math.sin(panRad);
+      const fwdPan = vNorm([
+        baseForward[0] * cosP + baseRight[0] * sinP,
+        baseForward[1] * cosP + baseRight[1] * sinP,
+        baseForward[2] * cosP + baseRight[2] * sinP
+      ]);
+      const rightPan = vNorm(vCross(fwdPan, worldUp));
+      const upPan = vNorm(vCross(rightPan, fwdPan));
+
+      const cosT = Math.cos(tiltRad), sinT = Math.sin(tiltRad);
+      const forward = vNorm([
+        fwdPan[0] * cosT + upPan[0] * sinT,
+        fwdPan[1] * cosT + upPan[1] * sinT,
+        fwdPan[2] * cosT + upPan[2] * sinT
+      ]);
       const right = vNorm(vCross(forward, worldUp));
       const up = vNorm(vCross(right, forward));
 
       const VW = 960, VH = 540;
-      const lens = cfg.lens || 40;
       const focalPx = (lens / 36) * VW; // True 35mm full-frame horizontal focal math!
 
       function toView(p) {
@@ -1561,7 +1746,10 @@
         return projectView(toView(p));
       }
 
-      return { pos, target, forward, right, up, focalPx, VW, VH, lens, toView, projectView, project, az, el, dist };
+      return {
+        pos, target, forward, right, up, focalPx, VW, VH, lens,
+        toView, projectView, project, az, el, dist: baseDist, effectiveDist, panRad, tiltRad
+      };
     }
 
     // Sutherland-Hodgman clip against near plane z = nearZ so 3D walls/floor/ceiling never invert!
@@ -1625,8 +1813,12 @@
       // Key light direction in 3D world (warm key from upper front-left)
       const keyLight = vNorm(location === 'office' ? [-0.35, 0.82, 0.45] : [-0.45, 0.78, 0.42]);
 
-      // 1. Dynamic 3D Sky / Backdrop Gradient (horizon line responds to camera vertical pitch!)
-      const horizonY = VH / 2 + Math.tan(cam.el) * cam.focalPx;
+      // 1. Dynamic 3D Sky / Backdrop Gradient (exact projective horizon responds to Elevation & Tilt!)
+      const hDirLen = Math.hypot(cam.forward[0], cam.forward[2]) || 1;
+      const worldHorizDir = [cam.forward[0] / hDirLen, 0, cam.forward[2] / hDirLen];
+      const hViewY = vDot(worldHorizDir, cam.up);
+      const hViewZ = Math.max(0.05, vDot(worldHorizDir, cam.forward));
+      const horizonY = VH / 2 - (hViewY / hViewZ) * cam.focalPx;
       drawSkyBackdrop3D(ctx, VW, VH, horizonY, location);
 
       // 2. Collect all 3D drawable items (walls, floor, ceiling, table, props, chairs, characters)
@@ -1780,13 +1972,15 @@
       buildFurnitureAndProps3D(location, addPoly, addBox, addCylinder, addCustom3D, cam);
 
       // 5. Build Character A (left at x=-0.76, facing +X yaw=0) & Character B (right at x=+0.76, facing -X yaw=PI)
-      // Check if one character is very close to the lens (foreground OTS blur!)
+      // Optical depth-of-field foreground OTS blur (sharp on 24mm wide, rich cinema bokeh on 50-135mm!)
       const distA = cam.toView([-0.76, 1.22, 0])[2];
       const distB = cam.toView([0.76, 1.22, 0])[2];
       const focusZ = cam.toView(cam.target)[2];
-      const dofStrength = ((cfg.lens || 40) - 24) / (135 - 24);
-      const blurA = (cfg.aim === 'B' && distA < focusZ * 0.68 && distA > 0.15) ? (2.5 + dofStrength * 7.5) : 0;
-      const blurB = (cfg.aim === 'A' && distB < focusZ * 0.68 && distB > 0.15) ? (2.5 + dofStrength * 7.5) : 0;
+      const lensFactor = Math.max(0, ((cfg.lens || 40) - 28) / (135 - 28));
+      const sepA = focusZ - distA;
+      const sepB = focusZ - distB;
+      const blurA = (cfg.aim === 'B' && sepA > 0.55 && distA > 0.15) ? Math.min(11, (0.8 + lensFactor * 8.5) * Math.min(1.3, sepA / 1.15)) : 0;
+      const blurB = (cfg.aim === 'A' && sepB > 0.55 && distB > 0.15) ? Math.min(11, (0.8 + lensFactor * 8.5) * Math.min(1.3, sepB / 1.15)) : 0;
 
       buildCharacter3D(charA, [-0.76, 0, 0], 0, aSpeaking, emotion, cam, addPoly, addCylinder, addEllipsoid, addCustom3D, blurA);
       buildCharacter3D(charB, [0.76, 0, 0], Math.PI, bSpeaking, emotion, cam, addPoly, addCylinder, addEllipsoid, addCustom3D, blurB);
@@ -1893,10 +2087,12 @@
         addPoly([[x, 0.004, -D], [x + 0.02, 0.004, -D], [x + 0.02, 0.004, D], [x, 0.004, D]], floorLine, { unlit: true, zBias: 0.42 });
       }
 
-      // Ceiling + ceiling beams (clearly visible on Low Angles!)
-      addPoly([[-W, H, D], [W, H, D], [W, H, -D], [-W, H, -D]], ceilCol, { zBias: 0.45 });
-      for (let z = -1.6; z <= 1.6; z += 1.6) {
-        addBox(0, H - 0.07, z, W * 2, 0.12, 0.14, ceilCol, shadeHex(ceilCol, 0.8), shadeHex(ceilCol, 0.7), 0.2);
+      // Ceiling + ceiling beams (visible on Eye/Low Angles; removable studio ceiling on high crane telephoto!)
+      if (cam.pos[1] < H - 0.05) {
+        addPoly([[-W, H, D], [W, H, D], [W, H, -D], [-W, H, -D]], ceilCol, { zBias: 0.45 });
+        for (let z = -1.6; z <= 1.6; z += 1.6) {
+          addBox(0, H - 0.07, z, W * 2, 0.12, 0.14, ceilCol, shadeHex(ceilCol, 0.8), shadeHex(ceilCol, 0.7), 0.2);
+        }
       }
 
       // 4 Room Walls (only front-facing walls draw naturally via camera orientation)
@@ -1918,11 +2114,12 @@
       if (cam.pos[2] > -D + 0.15) {
         const wz = -D + 0.04;
         addPoly([[-0.25, 0.96, wz], [1.75, 0.96, wz], [1.75, 2.38, wz], [-0.25, 2.38, wz]], '#223B54', { unlit: true, stroke: '#151210', lineWidth: 5, zBias: 0.25 });
-        // Distant bokeh streetlights outside window
+        // Distant bokeh streetlights outside window (enlarge & soften on telephoto lenses!)
+        const bokehScale = 0.72 + Math.min(1.6, (cam.lens - 24) / 70);
         [[0.2, 1.48, '#FFC971'], [0.75, 1.62, '#FF8C52'], [1.32, 1.44, '#9AC8FF']].forEach(([bx, by, col]) => {
           addCustom3D([bx, by, wz - 0.01], 0.22, (c, s, v) => {
-            const r = (0.14 / v[2]) * cam.focalPx;
-            c.fillStyle = col; c.globalAlpha = 0.42;
+            const r = ((0.13 * bokehScale) / v[2]) * cam.focalPx;
+            c.fillStyle = col; c.globalAlpha = 0.38;
             c.beginPath(); c.arc(s[0], s[1], r, 0, Math.PI * 2); c.fill();
             c.globalAlpha = 1;
           });
@@ -2233,33 +2430,193 @@
         });
       }
 
-      // --- 5. 3D HAIR / HIJAB VOLUMES (Clean crown + hairline across Low, Eye, High & OTS angles!) ---
+      // --- 5. TRUE 360° 3D SPHERICAL-CAP HAIR / HIJAB MESH (Never loses hair from ANY orbit or elevation!) ---
+      const addHairShell3D = (cfgH) => {
+        const { hx, hy, hz, baseCol, hiCol, shadCol, bottomPhiFn, curtainDrop, curtainStartDeg } = cfgH;
+        const nAz = 22, nEl = 7;
+        const keyLight = vNorm([-0.45, 0.78, 0.42]);
+        const headV = cam.toView(headCenter);
+        if (headV[2] < 0.16) return;
+
+        // Helper: spherical point on outer hair shell around headCenter [0.02, 1.255, 0]
+        const shellPt = (theta, phi, rMul = 1) => {
+          const cp = Math.cos(phi), sp = Math.sin(phi);
+          const lx = 0.02 + Math.cos(theta) * cp * hx * rMul;
+          const ly = 1.255 + sp * hy * rMul;
+          const lz = Math.sin(theta) * cp * hz * rMul;
+          return toW(lx, ly, lz);
+        };
+        const shellNorm = (theta, phi) => {
+          const cp = Math.cos(phi), sp = Math.sin(phi);
+          const nlx = Math.cos(theta) * cp, nly = sp, nlz = Math.sin(theta) * cp;
+          return vNorm([nlx * cosY + nlz * sinY, nly, -nlx * sinY + nlz * cosY]);
+        };
+
+        // Collect all visible front-facing hair quads in one depth-sorted batch anchored safely in front of skull!
+        const frontQuads = [];
+        for (let i = 0; i < nAz; i++) {
+          const t0 = -Math.PI + (i / nAz) * Math.PI * 2;
+          const t1 = -Math.PI + ((i + 1) / nAz) * Math.PI * 2;
+          const b0 = bottomPhiFn(t0), b1 = bottomPhiFn(t1);
+          const topPhi = Math.PI * 0.495;
+          for (let j = 0; j < nEl; j++) {
+            const f0 = j / nEl, f1 = (j + 1) / nEl;
+            const p00 = b0 + (topPhi - b0) * f0;
+            const p01 = b0 + (topPhi - b0) * f1;
+            const p10 = b1 + (topPhi - b1) * f0;
+            const p11 = b1 + (topPhi - b1) * f1;
+            const w00 = shellPt(t0, p00), w10 = shellPt(t1, p10);
+            const w11 = shellPt(t1, p11), w01 = shellPt(t0, p01);
+            const mid = [
+              (w00[0] + w10[0] + w11[0] + w01[0]) * 0.25,
+              (w00[1] + w10[1] + w11[1] + w01[1]) * 0.25,
+              (w00[2] + w10[2] + w11[2] + w01[2]) * 0.25
+            ];
+            const nW = shellNorm((t0 + t1) * 0.5, (p00 + p01 + p10 + p11) * 0.25);
+            const toCamQ = vNorm(vSub(cam.pos, mid));
+            // Keep front-facing & silhouette-edge patches; cull back interior patches cleanly
+            if (vDot(nW, toCamQ) < -0.18) continue;
+            const vPts = [w00, w10, w11, w01].map(p => cam.toView(p));
+            if (vPts.some(v => v[2] < 0.14)) continue;
+            const proj = vPts.map(v => cam.projectView(v));
+            const ndl = Math.max(0, vDot(nW, keyLight));
+            const col = ndl > 0.55 ? mixHex(baseCol, hiCol, (ndl - 0.55) * 1.4) : mixHex(shadCol, baseCol, 0.35 + ndl * 1.15);
+            const qz = (vPts[0][2] + vPts[1][2] + vPts[2][2] + vPts[3][2]) * 0.25;
+            frontQuads.push({ proj, col, z: qz });
+          }
+        }
+        // Sort hair quads far-to-near and draw as a cohesive 3D hair shell just in front of the cranium!
+        frontQuads.sort((a, b) => b.z - a.z);
+        addCustom3D(headCenter, -0.007, wrapDraw((c) => {
+          for (let k = 0; k < frontQuads.length; k++) {
+            const q = frontQuads[k];
+            c.fillStyle = q.col;
+            c.strokeStyle = q.col;
+            c.lineWidth = 0.9;
+            c.beginPath();
+            c.moveTo(q.proj[0][0], q.proj[0][1]);
+            c.lineTo(q.proj[1][0], q.proj[1][1]);
+            c.lineTo(q.proj[2][0], q.proj[2][1]);
+            c.lineTo(q.proj[3][0], q.proj[3][1]);
+            c.closePath();
+            c.fill();
+            c.stroke();
+          }
+        }));
+
+        // Optional flowing lower back-hair curtain (for bob, wavy, hijab) in true 3D depth!
+        if (curtainDrop && curtainDrop > 0) {
+          const startRad = (curtainStartDeg || 100) * Math.PI / 180;
+          const nC = 10;
+          const span = (Math.PI - startRad) * 2;
+          const wrapPi = (a) => (a > Math.PI ? a - Math.PI * 2 : a);
+          for (let i = 0; i < nC; i++) {
+            const a0 = wrapPi(startRad + (i / nC) * span);
+            const a1 = wrapPi(startRad + ((i + 1) / nC) * span);
+            const b0 = bottomPhiFn(a0), b1 = bottomPhiFn(a1);
+            const top0 = shellPt(a0, b0 + 0.05, 1.0);
+            const top1 = shellPt(a1, b1 + 0.05, 1.0);
+            const bot0 = [top0[0] + (Math.cos(a0) * cosY + Math.sin(a0) * sinY) * 0.012, top0[1] - curtainDrop, top0[2] + (-Math.cos(a0) * sinY + Math.sin(a0) * cosY) * 0.012];
+            const bot1 = [top1[0] + (Math.cos(a1) * cosY + Math.sin(a1) * sinY) * 0.012, top1[1] - curtainDrop, top1[2] + (-Math.cos(a1) * sinY + Math.sin(a1) * cosY) * 0.012];
+            const midC = [(top0[0] + top1[0] + bot0[0] + bot1[0]) * 0.25, (top0[1] + top1[1] + bot0[1] + bot1[1]) * 0.25, (top0[2] + top1[2] + bot0[2] + bot1[2]) * 0.25];
+            const vPts = [top0, top1, bot1, bot0].map(p => cam.toView(p));
+            if (vPts.some(v => v[2] < 0.14)) continue;
+            const proj = vPts.map(v => cam.projectView(v));
+            const nW = shellNorm((a0 + a1) * 0.5, -0.2);
+            const ndl = Math.max(0, vDot(nW, keyLight));
+            const col = mixHex(shadCol, baseCol, 0.35 + ndl * 0.65);
+            addCustom3D(midC, 0.002, wrapDraw((c) => {
+              c.fillStyle = col; c.strokeStyle = col; c.lineWidth = 0.9;
+              c.beginPath();
+              c.moveTo(proj[0][0], proj[0][1]); c.lineTo(proj[1][0], proj[1][1]);
+              c.lineTo(proj[2][0], proj[2][1]); c.lineTo(proj[3][0], proj[3][1]);
+              c.closePath(); c.fill(); c.stroke();
+            }));
+          }
+        }
+      };
+
+      const deg = (d) => d * Math.PI / 180;
       if (ch.hijab) {
-        pushBlurredEllipsoid(toW(-0.012, 1.275, 0), 0.125, 0.145, 0.122, ch.hijab, ch.hijabShadow, { zBias: 0.010 });
-        pushBlurredEllipsoid(toW(-0.048, 1.22, 0), 0.105, 0.135, 0.118, ch.hijabShadow, shadeHex(ch.hijabShadow, 0.8), { zBias: 0.015 });
+        addHairShell3D({
+          hx: 0.130, hy: 0.152, hz: 0.124,
+          baseCol: ch.hijab, hiCol: '#759385', shadCol: ch.hijabShadow,
+          bottomPhiFn: (t) => {
+            const at = Math.abs(t);
+            if (at < deg(55)) return deg(27 - (at / deg(55)) * 18);
+            const u = (at - deg(55)) / (Math.PI - deg(55));
+            return deg(9 - u * 86);
+          },
+          curtainDrop: 0.11, curtainStartDeg: 82
+        });
       } else if (ch.hairStyle === 'bob') {
-        // Crown cap kept high above brow line + sleek side-swept bangs + back bob volume
-        pushBlurredEllipsoid(toW(-0.005, 1.335, 0), 0.118, 0.068, 0.112, ch.hair, '#0d0e12', { zBias: 0.004 });
-        pushBlurredEllipsoid(toW(0.042, 1.348, -0.032), 0.072, 0.042, 0.078, ch.hair, '#141720', { zBias: -0.004 });
-        pushBlurredEllipsoid(toW(-0.056, 1.225, 0), 0.092, 0.138, 0.118, ch.hair, '#0d0e12', { zBias: 0.012 });
-        pushBlurredEllipsoid(toW(-0.025, 1.235, 0.088), 0.045, 0.105, 0.042, ch.hair, '#0d0e12', { zBias: 0.006 });
-        pushBlurredEllipsoid(toW(-0.025, 1.235, -0.088), 0.045, 0.105, 0.042, ch.hair, '#0d0e12', { zBias: 0.006 });
+        addHairShell3D({
+          hx: 0.128, hy: 0.148, hz: 0.118,
+          baseCol: ch.hair, hiCol: ch.hairLight, shadCol: '#0d0e12',
+          bottomPhiFn: (t) => {
+            const at = Math.abs(t);
+            // Subtle side-part bangs swoop across forehead, curving neatly past ears to full bob back
+            const swoop = Math.sin(t - 0.45) * deg(6) * Math.max(0, 1 - at / deg(75));
+            if (at < deg(68)) return deg(33) + swoop - (at / deg(68)) * deg(12);
+            if (at < deg(102)) return deg(21 - ((at - deg(68)) / deg(34)) * 52);
+            const u = (at - deg(102)) / (Math.PI - deg(102));
+            return deg(-31 - u * 36);
+          },
+          curtainDrop: 0.085, curtainStartDeg: 102
+        });
       } else if (ch.hairStyle === 'wavy') {
-        pushBlurredEllipsoid(toW(-0.005, 1.335, 0), 0.120, 0.072, 0.116, ch.hair, '#22130D', { zBias: 0.004 });
-        pushBlurredEllipsoid(toW(0.038, 1.345, 0.030), 0.072, 0.044, 0.080, ch.hairLight, ch.hair, { zBias: -0.004 });
-        pushBlurredEllipsoid(toW(-0.062, 1.19, 0), 0.102, 0.175, 0.132, ch.hair, '#22130D', { zBias: 0.015 });
-        pushBlurredEllipsoid(toW(-0.035, 1.14, 0.085), 0.056, 0.13, 0.060, ch.hairLight, ch.hair, { zBias: 0.010 });
-        pushBlurredEllipsoid(toW(-0.035, 1.14, -0.085), 0.056, 0.13, 0.060, ch.hairLight, ch.hair, { zBias: 0.010 });
+        addHairShell3D({
+          hx: 0.131, hy: 0.150, hz: 0.121,
+          baseCol: ch.hair, hiCol: ch.hairLight, shadCol: '#22130D',
+          bottomPhiFn: (t) => {
+            const at = Math.abs(t);
+            const swoop = Math.sin(t + 0.5) * deg(7) * Math.max(0, 1 - at / deg(75));
+            if (at < deg(66)) return deg(31) + swoop - (at / deg(66)) * deg(14);
+            if (at < deg(100)) return deg(17 - ((at - deg(66)) / deg(34)) * 56);
+            const u = (at - deg(100)) / (Math.PI - deg(100));
+            return deg(-39 - u * 34);
+          },
+          curtainDrop: 0.165, curtainStartDeg: 96
+        });
       } else if (ch.hairStyle === 'fade') {
-        pushBlurredEllipsoid(toW(0.008, 1.338, 0), 0.108, 0.058, 0.102, ch.hair, '#090808', { zBias: 0.005 });
-        pushBlurredEllipsoid(toW(-0.038, 1.288, 0), 0.092, 0.082, 0.100, ch.hair, '#090808', { zBias: 0.012 });
+        addHairShell3D({
+          hx: 0.123, hy: 0.145, hz: 0.113,
+          baseCol: ch.hair, hiCol: ch.hairLight, shadCol: '#090808',
+          bottomPhiFn: (t) => {
+            const at = Math.abs(t);
+            if (at < deg(60)) return deg(39 - (at / deg(60)) * 12);
+            const u = (at - deg(60)) / (Math.PI - deg(60));
+            return deg(27 - u * 64);
+          },
+          curtainDrop: 0
+        });
       } else if (ch.hairStyle === 'swept') {
-        pushBlurredEllipsoid(toW(0.012, 1.342, 0), 0.118, 0.064, 0.108, ch.hair, '#0d0b0c', { zBias: 0.005 });
-        pushBlurredEllipsoid(toW(-0.044, 1.278, 0), 0.096, 0.096, 0.104, ch.hair, '#0d0b0c', { zBias: 0.012 });
+        addHairShell3D({
+          hx: 0.127, hy: 0.149, hz: 0.116,
+          baseCol: ch.hair, hiCol: ch.hairLight, shadCol: '#0d0b0c',
+          bottomPhiFn: (t) => {
+            const at = Math.abs(t);
+            const swoop = Math.sin(t - 0.35) * deg(6) * Math.max(0, 1 - at / deg(70));
+            if (at < deg(65)) return deg(35) + swoop - (at / deg(65)) * deg(16);
+            const u = (at - deg(65)) / (Math.PI - deg(65));
+            return deg(19 - u * 70);
+          },
+          curtainDrop: 0
+        });
       } else {
-        // tousled
-        pushBlurredEllipsoid(toW(0.012, 1.340, 0), 0.120, 0.068, 0.112, ch.hair, '#4D2413', { zBias: 0.005 });
-        pushBlurredEllipsoid(toW(-0.044, 1.278, 0), 0.098, 0.096, 0.106, ch.hair, '#4D2413', { zBias: 0.012 });
+        // tousled (Liam)
+        addHairShell3D({
+          hx: 0.130, hy: 0.151, hz: 0.118,
+          baseCol: ch.hair, hiCol: ch.hairLight, shadCol: '#4D2413',
+          bottomPhiFn: (t) => {
+            const at = Math.abs(t);
+            const wave = Math.cos(t * 3) * deg(4) * Math.max(0, 1 - at / deg(80));
+            if (at < deg(65)) return deg(33) + wave - (at / deg(65)) * deg(16);
+            const u = (at - deg(65)) / (Math.PI - deg(65));
+            return deg(17 - u * 72);
+          },
+          curtainDrop: 0
+        });
       }
 
       // --- 6. 3D FACIAL FEATURES (Only render when face hemisphere is visible, i.e., facingDot > -0.22!) ---
@@ -2510,19 +2867,14 @@
       drawTopActor(-0.76, 'A', getCharA(), primaryCol);
       drawTopActor(0.76, 'B', getCharB(), '#D99B38');
 
-      // True 3D camera position mapped to top-down (clamp to canvas box cleanly)
-      let camPx = cx + cam.pos[0] * scale;
-      let camPy = cy + cam.pos[2] * scale;
-      const distFromCtr = Math.hypot(camPx - cx, camPy - cy);
-      if (distFromCtr > 78) {
-        camPx = cx + ((camPx - cx) / distFromCtr) * 78;
-        camPy = cy + ((camPy - cy) / distFromCtr) * 78;
-      }
-      const tgtPx = cx + cam.target[0] * scale;
-      const tgtPy = cy + cam.target[2] * scale;
-      const aimAng = Math.atan2(tgtPy - camPy, tgtPx - camPx);
+      // True 3D camera position mapped to top-down (shows camera dollied in on 24mm, stepped back on 135mm!)
+      const mapScale = Math.min(27, 74 / Math.max(2.6, Math.hypot(cam.pos[0], cam.pos[2]) + 0.3));
+      const camPx = cx + cam.pos[0] * mapScale;
+      const camPy = cy + cam.pos[2] * mapScale;
+      // Camera look direction including tripod Pan rotation!
+      const aimAng = Math.atan2(cam.forward[2], cam.forward[0]);
       const halfFov = Math.atan(18 / state.lens);
-      const coneLen = 68;
+      const coneLen = 72;
 
       ctx.fillStyle = crossed ? 'rgba(229, 72, 77, 0.24)' : 'rgba(224, 79, 51, 0.22)';
       ctx.beginPath(); ctx.moveTo(camPx, camPy); ctx.arc(camPx, camPy, coneLen, aimAng - halfFov, aimAng + halfFov); ctx.closePath(); ctx.fill();
@@ -2539,7 +2891,7 @@
       ctx.beginPath(); ctx.moveTo(4, -3); ctx.lineTo(9, -5); ctx.lineTo(9, 5); ctx.lineTo(4, 3); ctx.closePath(); ctx.fill();
       ctx.restore();
 
-      // --- RIGHT THIRD: SIDE-VIEW VERTICAL ELEVATION GAUGE (Low / Eye / High Angle!) ---
+      // --- RIGHT THIRD: SIDE-VIEW VERTICAL ELEVATION GAUGE (Low / Eye / High Angle + Tripod Tilt!) ---
       const rx = splitX + 14;
       const rw = w - splitX - 24;
       const subjX = splitX + rw * 0.72 + 8;
@@ -2569,9 +2921,10 @@
       ctx.strokeStyle = borderCol; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.arc(subjX, eyeY, rad, Math.PI - 46 * Math.PI / 180, Math.PI + 32 * Math.PI / 180); ctx.stroke();
 
-      // Line of sight from camera to subject eye
+      // Line of sight from camera (shifted gently by 2D tripod Tilt for headroom!)
+      const tiltShiftY = -((state.tilt || 0) / 100) * 16;
       ctx.strokeStyle = primaryCol; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(eCamX, eCamY); ctx.lineTo(subjX, eyeY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(eCamX, eCamY); ctx.lineTo(subjX, eyeY + tiltShiftY); ctx.stroke();
 
       ctx.fillStyle = primaryCol;
       ctx.beginPath(); ctx.arc(eCamX, eCamY, 5, 0, Math.PI * 2); ctx.fill();
@@ -2588,6 +2941,7 @@
     // =========================================================================
     function evaluateCurrentFrame() {
       const shot = getShot(state.shotId);
+      const cam = computeCamera3D(state);
       const checks = [];
       let score = 100;
 
@@ -2601,7 +2955,7 @@
         checks.push({ status: 'good', title: '180° axis safe', detail: `Camera stays on the safe hemisphere (${state.orbit}°), preserving screen direction.` });
       }
 
-      // Perspective angle feedback (0° Profile vs 30°/45° vs 60° OTS)
+      // Perspective angle feedback (0° Profile vs 30°/45° vs OTS)
       const absOrb = Math.abs(state.orbit);
       if (shot.category === 'insert' || shot.category === 'cutaway') {
         checks.push({ status: 'good', title: `3D angle (${state.orbit}°, ${state.elev}°)`, detail: 'Clean environmental or tabletop perspective.' });
@@ -2617,25 +2971,40 @@
         checks.push({ status: 'warn', title: `Near-axis edge (${state.orbit}°)`, detail: 'Camera sits almost directly on the 180° line; watch for foreground occlusion.' });
       }
 
-      // Vertical Elevation (Low / Eye / High Angle) coaching!
+      // Vertical Elevation (Low / Eye / High Angle) coaching
       if (state.elev < -10) {
-        checks.push({ status: 'good', title: `Low angle (${state.elev}°)`, detail: 'Camera tilts upward from below eye level, granting visual authority and revealing ceiling depth.' });
+        checks.push({ status: 'good', title: `Low angle (${state.elev}°)`, detail: 'Camera lowers below eye level, granting visual authority and revealing ceiling depth.' });
       } else if (state.elev > 12) {
-        checks.push({ status: 'good', title: `High angle (+${state.elev}°)`, detail: 'Camera cranes downward, revealing the tabletop and making subjects feel more exposed or observed.' });
+        checks.push({ status: 'good', title: `High angle (+${state.elev}°)`, detail: 'Camera cranes upward, revealing the tabletop and making subjects feel more exposed or observed.' });
       } else {
         checks.push({ status: 'good', title: `Eye level (${state.elev}°)`, detail: 'Neutral horizon puts viewers on equal psychological footing with the characters.' });
       }
 
-      // Focal length + distance
+      // Focal length perspective compression + effective optical distance
       checks.push({
         status: 'good',
-        title: `Lens ${state.lens}mm at ${state.dist.toFixed(1)}m`,
+        title: `${state.lens}mm perspective (${cam.effectiveDist.toFixed(1)}m optical)`,
         detail: state.lens >= 75
-          ? 'Telephoto focal length compresses 3D background depth and softens foreground OTS blur.'
-          : state.lens <= 35
-            ? 'Wide focal length expands 3D spatial depth and keeps tabletop props readable.'
-            : 'Natural 40 to 65mm perspective closely mirrors human eye proportion.'
+          ? 'Telephoto compression steps the camera back, pulling the background wall closer and deepening OTS bokeh.'
+          : state.lens <= 32
+            ? 'Wide-angle perspective moves the camera closer, expanding 3D depth between foreground and background.'
+            : 'Natural 35 to 65mm perspective mirrors human eye proportion without exaggeration.'
       });
+
+      // 2D Tripod Pan & Tilt (Lookroom / Headroom) check when adjusted
+      if (Math.abs(state.pan) > 6 || Math.abs(state.tilt) > 6) {
+        const panTxt = state.pan > 6 ? `Pan R +${state.pan}` : state.pan < -6 ? `Pan L ${state.pan}` : 'Centered';
+        const tiltTxt = state.tilt > 6 ? `Tilt up +${state.tilt}` : state.tilt < -6 ? `Tilt down ${state.tilt}` : 'Level';
+        const extreme = Math.abs(state.tilt) > 72 || Math.abs(state.pan) > 80;
+        if (extreme) score -= 8;
+        checks.push({
+          status: extreme ? 'warn' : 'good',
+          title: `Tripod framing (${panTxt}, ${tiltTxt})`,
+          detail: extreme
+            ? 'Extreme pan or tilt pushes the subject close to the frame edge; check headroom and lookroom.'
+            : '2D tripod pan/tilt fine-tunes Rule-of-Thirds lookroom and headroom without shifting 3D perspective.'
+        });
+      }
 
       return { score: Math.max(0, Math.min(100, score)), checks };
     }
@@ -2728,6 +3097,8 @@
       state.elev = shot.elev;
       state.dist = shot.dist;
       state.lens = shot.lens;
+      state.pan = 0;
+      state.tilt = 0;
       if (shot.id === 'reaction_single' && state.speaker === 'A' && state.aim === 'A') state.speaker = 'B_OS';
       syncCurrentToSelectedSlot(true);
       renderAll();
@@ -2735,6 +3106,7 @@
 
     function renderControlsState() {
       const shot = getShot(state.shotId);
+      const cam = computeCamera3D(state);
       document.getElementById('shotTitleDisplay').textContent = shot.name;
       const orbTxt = state.orbit > 0 ? `+${state.orbit}°` : `${state.orbit}°`;
       const elTxt = state.elev > 6 ? `High +${state.elev}°` : state.elev < -6 ? `Low ${state.elev}°` : `Eye ${state.elev}°`;
@@ -2747,7 +3119,13 @@
       document.getElementById('distSlider').value = state.dist;
       document.getElementById('distReadout').textContent = `${state.dist.toFixed(1)}m`;
       document.getElementById('lensSlider').value = state.lens;
-      document.getElementById('lensReadout').textContent = `${state.lens}mm`;
+      const lensTag = state.lens >= 75 ? 'Tele' : state.lens <= 32 ? 'Wide' : 'Std';
+      document.getElementById('lensReadout').textContent = `${state.lens}mm (${lensTag})`;
+
+      document.getElementById('panSlider').value = state.pan;
+      document.getElementById('panReadout').textContent = state.pan === 0 ? 'Center' : (state.pan > 0 ? `Right +${state.pan}` : `Left ${state.pan}`);
+      document.getElementById('tiltSlider').value = state.tilt;
+      document.getElementById('tiltReadout').textContent = state.tilt === 0 ? 'Level' : (state.tilt > 0 ? `Up +${state.tilt}` : `Down ${state.tilt}`);
 
       document.getElementById('guideThirdsChk').checked = state.guides.thirds;
       document.getElementById('guideEyelineChk').checked = state.guides.eyeline;
@@ -2768,7 +3146,7 @@
       else { axisText.textContent = 'Safe hemisphere'; axisText.style.color = 'var(--success)'; }
 
       document.getElementById('screenDirReadout').textContent = `Orbit ${orbTxt}, ${elTxt}`;
-      document.getElementById('overheadLensBadge').textContent = `${state.lens}mm, ${state.dist.toFixed(1)}m`;
+      document.getElementById('overheadLensBadge').textContent = `${state.lens}mm, ${cam.effectiveDist.toFixed(1)}m`;
 
       const script = getActivePresetScript();
       document.getElementById('lineIndexBadge').textContent = `Line ${state.lineIndex + 1} of ${script.lines.length}`;
@@ -2977,6 +3355,8 @@
       state.elev = item.elev;
       state.dist = item.dist;
       state.lens = item.lens;
+      state.pan = item.pan || 0;
+      state.tilt = item.tilt || 0;
       state.speaker = item.speaker;
       state.emotion = item.emotion || 'neutral';
       state.audioCut = item.audioCut || 'straight';
@@ -3384,7 +3764,8 @@
 
     function renderViewfinderOnly() {
       renderScene3DToCanvas(document.getElementById('viewfinderCanvas'), {
-        shotId: state.shotId, aim: state.aim, orbit: state.orbit, elev: state.elev, dist: state.dist, lens: state.lens,
+        shotId: state.shotId, aim: state.aim, orbit: state.orbit, elev: state.elev,
+        dist: state.dist, lens: state.lens, pan: state.pan, tilt: state.tilt,
         aspect: state.aspect, speaker: state.speaker, emotion: state.emotion, audioCut: state.audioCut,
         dialogueText: state.dialogueText, charAId: state.charAId, charBId: state.charBId, location: state.location
       }, { includeGuides: true, showHud: true });
@@ -3528,15 +3909,23 @@
         };
       });
 
-      // 3D Camera Sliders
-      document.getElementById('orbitSlider').oninput = (e) => { state.orbit = parseInt(e.target.value, 10); renderControlsState(); renderViewfinderOnly(); renderOverheadAndElevation(); renderCoachPanel(); syncCurrentToSelectedSlot(false); };
-      document.getElementById('elevSlider').oninput = (e) => { state.elev = parseInt(e.target.value, 10); renderControlsState(); renderViewfinderOnly(); renderOverheadAndElevation(); renderCoachPanel(); syncCurrentToSelectedSlot(false); };
-      document.getElementById('distSlider').oninput = (e) => { state.dist = parseFloat(e.target.value); renderControlsState(); renderViewfinderOnly(); renderOverheadAndElevation(); renderCoachPanel(); syncCurrentToSelectedSlot(false); };
-      document.getElementById('lensSlider').oninput = (e) => { state.lens = parseInt(e.target.value, 10); renderControlsState(); renderViewfinderOnly(); renderOverheadAndElevation(); renderCoachPanel(); syncCurrentToSelectedSlot(false); };
+      // 3D Camera & Tripod Pan/Tilt Sliders
+      const onCamSlider = () => {
+        renderControlsState(); renderViewfinderOnly(); renderOverheadAndElevation(); renderCoachPanel(); syncCurrentToSelectedSlot(false);
+      };
+      document.getElementById('orbitSlider').oninput = (e) => { state.orbit = parseInt(e.target.value, 10); onCamSlider(); };
+      document.getElementById('elevSlider').oninput = (e) => { state.elev = parseInt(e.target.value, 10); onCamSlider(); };
+      document.getElementById('distSlider').oninput = (e) => { state.dist = parseFloat(e.target.value); onCamSlider(); };
+      document.getElementById('lensSlider').oninput = (e) => { state.lens = parseInt(e.target.value, 10); onCamSlider(); };
+      document.getElementById('panSlider').oninput = (e) => { state.pan = parseInt(e.target.value, 10); onCamSlider(); };
+      document.getElementById('tiltSlider').oninput = (e) => { state.tilt = parseInt(e.target.value, 10); onCamSlider(); };
+      document.getElementById('panSlider').ondblclick = () => { state.pan = 0; onCamSlider(); };
+      document.getElementById('tiltSlider').ondblclick = () => { state.tilt = 0; onCamSlider(); };
 
       document.getElementById('snapProBtn').onclick = () => {
         const s = getShot(state.shotId);
         state.aim = s.aim; state.orbit = s.orbit; state.elev = s.elev; state.dist = s.dist; state.lens = s.lens;
+        state.pan = 0; state.tilt = 0;
         syncCurrentToSelectedSlot(true); renderAll();
       };
 
@@ -3561,9 +3950,387 @@
         loadSequenceItem(0);
       };
 
-      window.addEventListener('resize', () => { renderViewfinderOnly(); renderOverheadAndElevation(); });
+      window.addEventListener('resize', () => { renderViewfinderOnly(); renderOverheadAndElevation(); if (tourState.active) positionTourUI(); });
+      window.addEventListener('scroll', () => { if (tourState.active) positionTourUI(); }, { passive: true });
       window.addEventListener('themechange', () => { renderOverheadAndElevation(); });
       new MutationObserver(() => renderOverheadAndElevation()).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
+
+      // Guided Tour Trigger & Controls
+      document.getElementById('startTourBtn').onclick = () => startTour();
+      document.getElementById('tourNextBtn').onclick = () => {
+        if (tourState.stepIdx >= TOUR_STEPS.length - 1) stopTour();
+        else goToTourStep(tourState.stepIdx + 1);
+      };
+      document.getElementById('tourBackBtn').onclick = () => {
+        if (tourState.stepIdx > 0) goToTourStep(tourState.stepIdx - 1);
+      };
+      document.getElementById('tourSkipBtn').onclick = () => stopTour();
+      document.getElementById('tourClickShield').onclick = () => stopTour();
+      document.getElementById('tourReplayBtn').onclick = () => {
+        const step = TOUR_STEPS[tourState.stepIdx];
+        if (step && step.demoKeyframes) runTourDemo(step.demoKeyframes);
+      };
+      window.addEventListener('keydown', (e) => {
+        if (!tourState.active) return;
+        if (e.key === 'Escape') { e.preventDefault(); stopTour(); }
+        else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          if (tourState.stepIdx >= TOUR_STEPS.length - 1) stopTour();
+          else goToTourStep(tourState.stepIdx + 1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          if (tourState.stepIdx > 0) goToTourStep(tourState.stepIdx - 1);
+        }
+      });
+    }
+
+    // =========================================================================
+    // 14. INTERACTIVE GUIDED TOUR ENGINE (Live 3D Camera Demos + State Restore)
+    // =========================================================================
+    const tourState = {
+      active: false,
+      stepIdx: 0,
+      savedSnapshot: null,
+      rafId: null,
+      activeRings: [],
+      elevatedEl: null
+    };
+
+    const TOUR_STEPS = [
+      {
+        targetId: 'viewfinderStage',
+        ringIds: [],
+        elevateMap: false,
+        cardDock: 'right-top',
+        title: 'Welcome to the 3D dialogue stage',
+        body: 'Both actors sit inside a real 3D room with a table, props, windows, and ceiling lights. You can click and drag directly inside the viewfinder at any time to move the camera around them.',
+        tip: 'Tip: Your current storyboard shot is safely preserved during this tour and restored when you finish.',
+        setup: () => applyTourCamera({ shotId: 'ws_master', aim: 'both', orbit: 0, elev: 4, dist: 3.15, lens: 32, pan: 0, tilt: 0, horizon: false }),
+        demoKeyframes: null
+      },
+      {
+        targetId: 'viewfinderStage',
+        ringIds: ['orbitSnapsWrap', 'orbitSliderWrap'],
+        elevateMap: true,
+        cardDock: 'right-below-map',
+        title: 'Horizontal 3D orbit and the 180° line',
+        body: 'Orbiting swings the camera around the actors from a flat 0° side profile to 30° and 45° diagonals or behind a shoulder for OTS. Crossing past 90° breaks the 180° axis and flips screen direction.',
+        tip: 'Watch the Top Orbit map on the right turn red when the camera crosses the 180° line, then return to the safe green hemisphere.',
+        setup: () => applyTourCamera({ shotId: 'angle_45_2s', aim: 'both', orbit: 0, elev: 2, dist: 2.35, lens: 38, pan: 0, tilt: 0, horizon: false }),
+        demoKeyframes: [
+          { dur: 1100, to: { orbit: 45, dist: 2.30, aim: 'both' } },
+          { dur: 1200, to: { orbit: 76, dist: 2.38, aim: 'A', lens: 50 } },
+          { dur: 900,  to: { orbit: 76, dist: 2.38, aim: 'A', lens: 50 } },
+          { dur: 1100, to: { orbit: 132, dist: 2.35, aim: 'both', lens: 38 } },
+          { dur: 900,  to: { orbit: 132, dist: 2.35, aim: 'both', lens: 38 } },
+          { dur: 1100, to: { orbit: 45, dist: 2.30, aim: 'both', lens: 38 } }
+        ]
+      },
+      {
+        targetId: 'viewfinderStage',
+        ringIds: ['elevSnapsWrap', 'elevSliderWrap'],
+        elevateMap: true,
+        cardDock: 'right-below-map',
+        title: 'True 3D low and high camera angles',
+        body: 'Vertical angle physically raises or lowers the 3D camera. Low angles drop below eye level to reveal ceiling beams and give subjects authority, while high angles crane above to reveal the tabletop.',
+        tip: 'Notice the 3D horizon line drop on Low Angle (-22°) and rise on High Angle (+30°) while the Elevation gauge tracks camera height.',
+        setup: () => applyTourCamera({ shotId: 'angle_45_2s', aim: 'both', orbit: 32, elev: 0, dist: 2.25, lens: 38, pan: 0, tilt: 0, horizon: true }),
+        demoKeyframes: [
+          { dur: 1200, to: { elev: -22, orbit: 32 } },
+          { dur: 950,  to: { elev: -22, orbit: 32 } },
+          { dur: 1400, to: { elev: 32, orbit: 24 } },
+          { dur: 950,  to: { elev: 32, orbit: 24 } },
+          { dur: 900,  to: { elev: 0, orbit: 32 } }
+        ]
+      },
+      {
+        targetId: 'viewfinderStage',
+        ringIds: ['distSliderWrap', 'lensSliderWrap'],
+        elevateMap: true,
+        cardDock: 'right-below-map',
+        title: 'Focal length perspective vs. dolly distance',
+        body: 'Dolly distance controls shot size (Wide to Close-Up). Focal length performs real optical perspective compression: wide 24mm moves closer and stretches depth, while telephoto 120mm steps back and pulls the background wall closer.',
+        tip: 'Watch Maya stay framed at the same size while Marcus, the tabletop, and the back wall transform between 24mm and 120mm.',
+        setup: () => applyTourCamera({ shotId: 'angle_45_2s', aim: 'both', orbit: 45, elev: 0, dist: 2.30, lens: 38, pan: 0, tilt: 0, horizon: false }),
+        demoKeyframes: [
+          { dur: 1100, to: { lens: 24 } },
+          { dur: 950,  to: { lens: 24 } },
+          { dur: 1600, to: { lens: 120 } },
+          { dur: 1050, to: { lens: 120 } },
+          { dur: 950,  to: { lens: 45 } }
+        ]
+      },
+      {
+        targetId: 'viewfinderStage',
+        ringIds: ['panSliderWrap', 'tiltSliderWrap'],
+        elevateMap: true,
+        cardDock: 'right-below-map',
+        title: '2D tripod pan and tilt framing',
+        body: 'Once your 3D camera placement feels right, use Pan (L / R framing) for Rule-of-Thirds lookroom and Tilt (headroom) to raise or lower subjects in frame without changing 3D perspective.',
+        tip: 'Shortcut: double-click either the Pan or Tilt slider anytime to snap it cleanly back to center.',
+        setup: () => applyTourCamera({ shotId: 'mcu_single', aim: 'A', orbit: 45, elev: 0, dist: 1.38, lens: 65, pan: 0, tilt: 0, horizon: false }),
+        demoKeyframes: [
+          { dur: 1000, to: { pan: 52, tilt: 0 } },
+          { dur: 700,  to: { pan: 52, tilt: 0 } },
+          { dur: 1000, to: { pan: -44, tilt: 34 } },
+          { dur: 700,  to: { pan: -44, tilt: 34 } },
+          { dur: 900,  to: { pan: 24, tilt: 12 } }
+        ]
+      },
+      {
+        targetId: 'rightCoachingRail',
+        ringIds: [],
+        elevateMap: false,
+        cardDock: 'left-of-rail',
+        title: 'Cast on set, 3D map, and live Frame Coach',
+        body: 'Swap between six diverse 3D actors or change sets (Café Table, Office Desk, Park Dusk) in the top bar. Frame Coach scores your 180° continuity, angle choice, and lens setup in real time.',
+        tip: 'Click any suggested link under Strong next cuts to jump straight to a complementary reverse angle or insert.',
+        setup: () => applyTourCamera({ shotId: 'ots_classic', aim: 'A', orbit: 76, elev: 2, dist: 2.38, lens: 50, pan: 0, tilt: 0, horizon: false }),
+        demoKeyframes: null
+      },
+      {
+        targetId: 'dialogueAndLibrary',
+        ringIds: [],
+        elevateMap: false,
+        cardDock: 'right-of-target',
+        title: 'Dialogue beats and the 25-shot 3D library',
+        body: 'Write spoken lines, off-screen (O.S.) cues, or silent action beats and tag J-Cut or L-Cut audio bridges. Pick from 25 presets including Two-Shots, OTS styles, Singles, 3D tabletop inserts, and room cutaways.',
+        tip: 'Every change you make automatically saves into the currently selected shot slot in your storyboard below.',
+        setup: null,
+        demoKeyframes: null
+      },
+      {
+        targetId: 'storyboardFloor',
+        ringIds: [],
+        elevateMap: false,
+        cardDock: 'above-target',
+        title: 'Build your scene, review, and export',
+        body: 'Use New scene or Scene setup & shot count to plan 1 to 24 shots with custom character names. When you finish planning, open Finish & editing guide for continuity and sound notes, then Export storyboard as PDF, PNG, or HTML.',
+        tip: 'Use Save file and Open file (.json) to save work-in-progress scenes across class periods.',
+        setup: null,
+        demoKeyframes: null
+      }
+    ];
+
+    function applyTourCamera(p) {
+      if (p.shotId !== undefined) state.shotId = p.shotId;
+      if (p.aim !== undefined) state.aim = p.aim;
+      if (p.orbit !== undefined) state.orbit = Math.round(p.orbit);
+      if (p.elev !== undefined) state.elev = Math.round(p.elev);
+      if (p.dist !== undefined) state.dist = +p.dist.toFixed(2);
+      if (p.lens !== undefined) state.lens = Math.round(p.lens);
+      if (p.pan !== undefined) state.pan = Math.round(p.pan);
+      if (p.tilt !== undefined) state.tilt = Math.round(p.tilt);
+      if (p.horizon !== undefined) state.guides.horizon = !!p.horizon;
+      renderControlsState();
+      renderViewfinderOnly();
+      renderOverheadAndElevation();
+      renderCoachPanel();
+    }
+
+    function cancelTourDemo() {
+      if (tourState.rafId) {
+        cancelAnimationFrame(tourState.rafId);
+        tourState.rafId = null;
+      }
+      const badge = document.getElementById('tourDemoBadge');
+      if (badge) badge.classList.add('hidden');
+    }
+
+    function runTourDemo(keyframes) {
+      cancelTourDemo();
+      if (!keyframes || keyframes.length === 0) return;
+
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) {
+        applyTourCamera(keyframes[keyframes.length - 1].to);
+        return;
+      }
+
+      const badge = document.getElementById('tourDemoBadge');
+      if (badge) badge.classList.remove('hidden');
+
+      let segIdx = 0;
+      let segStart = performance.now();
+      let fromState = {
+        orbit: state.orbit, elev: state.elev, dist: state.dist, lens: state.lens,
+        pan: state.pan, tilt: state.tilt, aim: state.aim
+      };
+
+      const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+      const tick = (now) => {
+        if (!tourState.active) { cancelTourDemo(); return; }
+        const seg = keyframes[segIdx];
+        const rawT = Math.min(1, (now - segStart) / Math.max(100, seg.dur));
+        const t = ease(rawT);
+        const to = seg.to;
+
+        if (to.aim !== undefined && rawT > 0.35) state.aim = to.aim;
+        if (to.orbit !== undefined) state.orbit = Math.round(fromState.orbit + (to.orbit - fromState.orbit) * t);
+        if (to.elev !== undefined) state.elev = Math.round(fromState.elev + (to.elev - fromState.elev) * t);
+        if (to.dist !== undefined) state.dist = +(fromState.dist + (to.dist - fromState.dist) * t).toFixed(2);
+        if (to.lens !== undefined) state.lens = Math.round(fromState.lens + (to.lens - fromState.lens) * t);
+        if (to.pan !== undefined) state.pan = Math.round(fromState.pan + (to.pan - fromState.pan) * t);
+        if (to.tilt !== undefined) state.tilt = Math.round(fromState.tilt + (to.tilt - fromState.tilt) * t);
+
+        renderControlsState();
+        renderViewfinderOnly();
+        renderOverheadAndElevation();
+        renderCoachPanel();
+
+        if (rawT < 1) {
+          tourState.rafId = requestAnimationFrame(tick);
+        } else {
+          segIdx++;
+          if (segIdx < keyframes.length) {
+            fromState = {
+              orbit: state.orbit, elev: state.elev, dist: state.dist, lens: state.lens,
+              pan: state.pan, tilt: state.tilt, aim: state.aim
+            };
+            segStart = now;
+            tourState.rafId = requestAnimationFrame(tick);
+          } else {
+            cancelTourDemo();
+          }
+        }
+      };
+
+      tourState.rafId = requestAnimationFrame(tick);
+    }
+
+    function clearTourVisualDecorations() {
+      tourState.activeRings.forEach(el => el.classList.remove('tour-ring-active'));
+      tourState.activeRings = [];
+      if (tourState.elevatedEl) {
+        tourState.elevatedEl.classList.remove('tour-elevate-card');
+        tourState.elevatedEl = null;
+      }
+    }
+
+    function positionTourUI() {
+      const step = TOUR_STEPS[tourState.stepIdx];
+      if (!step) return;
+      const target = document.getElementById(step.targetId);
+      if (!target) return;
+
+      const r = target.getBoundingClientRect();
+      const pad = 6;
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const spot = document.getElementById('tourSpotlight');
+      const top = Math.max(4, r.top - pad);
+      const left = Math.max(4, r.left - pad);
+      const width = Math.min(vw - left - 4, r.width + pad * 2);
+      const height = Math.min(vh - top - 4, r.height + pad * 2);
+      spot.style.top = `${Math.round(top)}px`;
+      spot.style.left = `${Math.round(left)}px`;
+      spot.style.width = `${Math.max(40, Math.round(width))}px`;
+      spot.style.height = `${Math.max(40, Math.round(height))}px`;
+
+      if (vw < 1024) return; // Mobile CSS docks card cleanly to bottom
+
+      const card = document.getElementById('tourCard');
+      const cw = card.offsetWidth || 354;
+      const ch = card.offsetHeight || 240;
+      let cx = vw - cw - 18, cy = 66;
+
+      if (step.cardDock === 'right-below-map') {
+        const mapEl = document.getElementById('cameraPlacementCard');
+        const mr = mapEl ? mapEl.getBoundingClientRect() : null;
+        cx = Math.min(vw - cw - 12, Math.max(12, mr ? mr.left + (mr.width - cw) / 2 : vw - cw - 16));
+        cy = mr ? Math.min(vh - ch - 14, mr.bottom + 14) : vh - ch - 18;
+      } else if (step.cardDock === 'right-top') {
+        const rail = document.getElementById('rightCoachingRail');
+        const rr = rail ? rail.getBoundingClientRect() : null;
+        cx = Math.min(vw - cw - 12, Math.max(12, rr ? rr.left + (rr.width - cw) / 2 : vw - cw - 16));
+        cy = 68;
+      } else if (step.cardDock === 'left-of-rail') {
+        cx = Math.max(18, r.left - cw - 20);
+        cy = Math.min(vh - ch - 18, Math.max(66, r.top + 80));
+      } else if (step.cardDock === 'right-of-target') {
+        cx = Math.min(vw - cw - 16, r.right + 14);
+        cy = Math.min(vh - ch - 18, Math.max(66, r.top + 18));
+      } else if (step.cardDock === 'above-target') {
+        cx = Math.max(18, (vw - cw) / 2);
+        cy = Math.max(62, r.top - ch - 18);
+      }
+
+      card.style.left = `${Math.round(Math.max(12, Math.min(vw - cw - 12, cx)))}px`;
+      card.style.top = `${Math.round(Math.max(56, Math.min(vh - ch - 12, cy)))}px`;
+    }
+
+    function goToTourStep(idx) {
+      cancelTourDemo();
+      clearTourVisualDecorations();
+      tourState.stepIdx = Math.max(0, Math.min(TOUR_STEPS.length - 1, idx));
+      const step = TOUR_STEPS[tourState.stepIdx];
+
+      document.getElementById('tourStepLabel').textContent = `Step ${tourState.stepIdx + 1} of ${TOUR_STEPS.length}`;
+      document.getElementById('tourProgressFill').style.width = `${((tourState.stepIdx + 1) / TOUR_STEPS.length) * 100}%`;
+      document.getElementById('tourTitle').textContent = step.title;
+      document.getElementById('tourBody').textContent = step.body;
+      document.getElementById('tourTip').textContent = step.tip;
+      document.getElementById('tourBackBtn').classList.toggle('hidden', tourState.stepIdx === 0);
+      document.getElementById('tourReplayBtn').classList.toggle('hidden', !step.demoKeyframes);
+      document.getElementById('tourNextBtn').textContent = tourState.stepIdx === TOUR_STEPS.length - 1 ? 'Finish tour' : 'Next step';
+
+      if (step.setup) step.setup();
+
+      const target = document.getElementById(step.targetId);
+      if (target) {
+        if (tourState.stepIdx <= 5) window.scrollTo({ top: 0, behavior: 'auto' });
+        else target.scrollIntoView({ behavior: 'auto', block: 'center' });
+      }
+
+      if (step.ringIds && step.ringIds.length) {
+        step.ringIds.forEach(rid => {
+          const el = document.getElementById(rid);
+          if (el) { el.classList.add('tour-ring-active'); tourState.activeRings.push(el); }
+        });
+      }
+      if (step.elevateMap) {
+        const mapCard = document.getElementById('cameraPlacementCard');
+        if (mapCard) { mapCard.classList.add('tour-elevate-card'); tourState.elevatedEl = mapCard; }
+      }
+
+      positionTourUI();
+      if (step.demoKeyframes) {
+        setTimeout(() => {
+          if (tourState.active && tourState.stepIdx === idx) runTourDemo(step.demoKeyframes);
+        }, 280);
+      }
+    }
+
+    function startTour() {
+      if (state.isPlaying) stopPlayback();
+      tourState.savedSnapshot = {
+        shotId: state.shotId, activeCategory: state.activeCategory, aim: state.aim,
+        orbit: state.orbit, elev: state.elev, dist: state.dist, lens: state.lens,
+        pan: state.pan, tilt: state.tilt, horizon: state.guides.horizon,
+        selectedSeqIdx: state.selectedSeqIdx
+      };
+      tourState.active = true;
+      document.getElementById('tourOverlayRoot').classList.remove('hidden');
+      goToTourStep(0);
+    }
+
+    function stopTour() {
+      if (!tourState.active) return;
+      cancelTourDemo();
+      clearTourVisualDecorations();
+      tourState.active = false;
+      document.getElementById('tourOverlayRoot').classList.add('hidden');
+      if (tourState.savedSnapshot) {
+        const snap = tourState.savedSnapshot;
+        state.shotId = snap.shotId; state.activeCategory = snap.activeCategory;
+        state.aim = snap.aim; state.orbit = snap.orbit; state.elev = snap.elev;
+        state.dist = snap.dist; state.lens = snap.lens; state.pan = snap.pan;
+        state.tilt = snap.tilt; state.guides.horizon = snap.horizon;
+        state.selectedSeqIdx = snap.selectedSeqIdx;
+        tourState.savedSnapshot = null;
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        renderAll();
+      }
     }
 
     // Boot
